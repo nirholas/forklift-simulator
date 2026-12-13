@@ -1,9 +1,10 @@
 # Third-party assets
 
-Every model and texture below is redistributable. CC BY / CC BY-SA works are credited as their licences require; the models were optimised (simplified, textures resized and re-encoded) for real-time use, and manufacturer logos were removed where present.
+Every model, texture and HDRI below is redistributable. CC BY / CC BY-SA works are credited as their licences require; the models were optimised (simplified, textures resized and re-encoded) for real-time use, and manufacturer logos were removed where present.
 
 | Asset | Author | Licence | Source |
 |---|---|---|---|
+| Empty Warehouse 01 (HDRI, 1k) | Sergej Majboroda | CC0 1.0 | https://polyhaven.com/a/empty_warehouse_01 |
 | Barrel_01 | Jorge Camacho | CC0 1.0 | https://polyhaven.com/a/Barrel_01 |
 | Cardboard Box 01 | Rahul Chaudhary | CC0 1.0 | https://polyhaven.com/a/cardboard_box_01 |
 | Coffee Cart 01 | Joe Seabuhr | CC0 1.0 | https://polyhaven.com/a/CoffeeCart_01 |
@@ -21,5 +22,9 @@ Every model and texture below is redistributable. CC BY / CC BY-SA works are cre
 | Wall Clock | PierreB3D | CC0 1.0 | https://polyhaven.com/a/wall_clock |
 | Wet Floor Sign 01 | Fran Calvente | CC0 1.0 | https://polyhaven.com/a/WetFloorSign_01 |
 | Wooden Crate 01 | James Ray Cock | CC0 1.0 | https://polyhaven.com/a/wooden_crate_01 |
+| Asphalt 02 | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/asphalt_02 |
+| Concrete Floor Worn 001 | Dimitrios Savva, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/concrete_floor_worn_001 |
+| Corrugated Iron 02 | Jenelle van Heerden, Sergej Majboroda | CC0 1.0 | https://polyhaven.com/a/corrugated_iron_02 |
+| Metal Plate | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/metal_plate |
 
 Procedural textures, the procedural forklift and all synthesised audio are original to this project.

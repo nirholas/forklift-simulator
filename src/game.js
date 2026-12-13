@@ -71,7 +71,7 @@ export class Game {
 		const loading = document.getElementById('loading');
 		this.lib = new AssetLibrary(this.renderer, (f) => {
 			if (loading) loading.textContent = `Loading the warehouse… ${Math.round(f * 100)}%`;
-		});
+		}, this.opts.assetBase);
 		await this.lib.loadAll();
 		if (this.lib.env) {
 			this.scene.environment = this.lib.env;

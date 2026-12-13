@@ -1,0 +1,214 @@
+<p align="center">
+  <a href="https://forklift-simulator.pages.dev/"><img src="docs/media/banner.svg" alt="Forklift Simulator: a realistic 3D forklift game on real physics, playable by humans and drivable by AI agents" width="100%"></a>
+</p>
+
+<p align="center">
+  <a href="https://forklift-simulator.pages.dev/"><b>Play in your browser</b></a> ·
+  <a href="#ai-agents-mcp-server">MCP server</a> ·
+  <a href="#embed-it">Embed it</a> ·
+  <a href="AGENTS.md">AGENTS.md</a> ·
+  <a href="llms.txt">llms.txt</a>
+</p>
+
+Forklift Simulator is a free 3D forklift game that runs in the browser. You clock in on foot, put on your PPE, walk around the truck for the pre-shift inspection, climb on, buckle up, start the LPG engine and work a shift: unload an inbound semi trailer, put pallets away in the racking and load the outbound trailer. A safety evaluator scores the whole shift against OSHA 29 CFR 1910.178.
+
+The physics core has no rendering, so it also runs in Node. That core powers an MCP server, which lets Claude and other AI agents drive the same trucks, run an autonomous fleet and sign their runs with a post-quantum signature.
+
+<p align="center">
+  <img src="docs/media/overhead.jpg" alt="Overhead view of the operator next to forklift FL-1 in its parking bay, with the shift objectives panel on the left" width="100%">
+</p>
+
+## What's in it
+
+**A real truck, by the numbers.** The truck is a 5,000 lb (2.5 t) LPG pneumatic counterbalance forklift, built from published spec-sheet values for a Toyota 8FGU25-class truck. It has a 65 in wheelbase, rear-wheel steering with tail swing, torque-converter creep, an inching pedal, a triplex mast with free lift, 6° forward tilt, side shift, an 11 mph top speed and a data plate whose capacity derates with lift height and load centre. Every number and its source is in [docs/research/operations.md](docs/research/operations.md).
+
+**Physics, not animation.** The truck runs on [Rapier](https://rapier.rs/). The forks, mast and carriage are part of its rigid body, so a heavy load carried high moves the centre of gravity. If you brake hard with the load raised or turn sharply when empty, the stability triangle warns you, and the truck can tip over.
+
+**The whole job.** You do every task on foot or from the seat:
+
+- the pre-shift inspection (14 points, visual and operational)
+- a complete propane cylinder change at the cage
+- dock work: doors, trailer restraints, dock levelers
+- picking pallets, stacking racks and working inside 53 ft trailers
+- parking and shutdown
+
+**OSHA-style scoring.** The evaluator watches for these violations, each tied to a clause of 29 CFR 1910.178 or ANSI B56.1:
+
+- no seatbelt, or no horn at intersections
+- travelling with a raised load, or speeding
+- overloads
+- leaving the truck running unattended
+- entering a trailer that isn't restrained
+
+**Seven cameras.** Cab, chase, fork camera and orbit from the seat. First person, third person and overhead on foot. Press <kbd>C</kbd> to cycle through them.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/cab.jpg" alt="View from the forklift cab down a warehouse aisle lined with pallet racking, with an autonomous truck working in the distance"></td>
+    <td width="50%"><img src="docs/media/menu.jpg" alt="Start menu with Start shift and Free drive buttons, over the shift checklist"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Cab view, with an autonomous truck down the aisle</sub></td>
+    <td align="center"><sub>Start menu: a full shift, or free drive</sub></td>
+  </tr>
+</table>
+
+It's a practice and awareness tool, not certified operator training. OSHA requires formal instruction, practical training and an evaluation on the actual truck.
+
+## Controls
+
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Accelerator / brake | <kbd>W</kbd> / <kbd>S</kbd> | RT / LT |
+| Steer (rear wheels) | <kbd>A</kbd> <kbd>D</kbd> | Left stick |
+| Inching pedal | <kbd>Q</kbd> | LB |
+| Direction lever F / N / R | <kbd>F</kbd> <kbd>N</kbd> <kbd>R</kbd> | D-pad |
+| Lift / lower | <kbd>I</kbd> / <kbd>K</kbd> | Right stick up/down |
+| Tilt back / forward | <kbd>J</kbd> / <kbd>L</kbd> | Right stick left/right |
+| Side shift | <kbd>U</kbd> / <kbd>O</kbd> | D-pad left/right |
+| Key (hold to start) | <kbd>T</kbd> | Start |
+| Seatbelt / parking brake / horn | <kbd>B</kbd> / <kbd>P</kbd> / <kbd>H</kbd> | Y / B / X |
+| Climb on / off, use | <kbd>E</kbd> | A |
+| Camera | <kbd>C</kbd> | Back |
+| Objectives / help / pause | <kbd>Tab</kbd> / <kbd>F1</kbd> / <kbd>Esc</kbd> | |
+
+Touch controls work on phones and tablets.
+
+### URL parameters
+
+| Parameter | Effect |
+|---|---|
+| `?mode=shift` or `?mode=free` | Skip the menu and start a shift or free drive |
+| `?quality=low\|medium\|high` | Rendering quality (shadows, ambient occlusion, pixel ratio) |
+| `?fleet=3` | Add autonomous electric trucks that work alongside you |
+| `?seed=7` | World seed |
+| `?embed` | Hide the page content below the game, for iframes |
+
+## Run it locally
+
+You need Node 20 or newer.
+
+```sh
+git clone https://github.com/nirholas/forklift-simulator.git
+cd forklift-simulator
+npm install
+npm run dev          # game at http://localhost:5173
+```
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Production build into `dist/` |
+| `npm test` | Simulation tests (physics, start-up interlocks, derate, LPG procedure) |
+| `npm run test:fleet` | Autonomous fleet tests |
+| `npm run test:e2e` | Starts the MCP server and drives it with the official MCP SDK client |
+| `npm run mcp` | MCP server on stdio |
+
+## AI agents (MCP server)
+
+`mcp/server.mjs` runs the same simulation headless over stdio. It is deterministic: a world only advances when a tool advances it, and the same seed with the same inputs always gives the same result. Each tool call returns the state an agent needs to decide its next step.
+
+After cloning and running `npm install`, add it to Claude Code:
+
+```sh
+claude mcp add forklift-simulator -- node /absolute/path/to/forklift-simulator/mcp/server.mjs
+```
+
+Or add it to any MCP client config:
+
+```json
+{
+  "mcpServers": {
+    "forklift-simulator": {
+      "command": "node",
+      "args": ["/absolute/path/to/forklift-simulator/mcp/server.mjs"]
+    }
+  }
+}
+```
+
+**17 tools**
+
+| Group | Tools |
+|---|---|
+| World | `world_create`, `world_state`, `world_advance` |
+| Truck, by hand | `truck_controls` (pedals, steering, levers), `truck_command` (key, direction, seatbelt, parking brake, lights, mount) |
+| Truck, autopilot | `truck_start`, `truck_goto`, `truck_pick_pallet`, `truck_place_pallet` |
+| On foot | `operator_walk`, `operator_interact` (inspection points, LPG valve and coupler, PPE, dock controls) |
+| Fleet | `fleet_spawn`, `fleet_dispatch`, `fleet_status` |
+| Scoring and records | `shift_report`, `run_sign`, `run_verify` |
+
+The server also exposes four resources (`forklift://specs`, `forklift://rules`, `forklift://layout` and `forklift://world/{id}/state`) and three prompts (`operator-shift`, `fleet-manager` and `evaluate-run`).
+
+The [operate-forklift-simulator skill](plugins/forklift-simulator/skills/operate-forklift-simulator/SKILL.md) gives an agent the coordinates, the fast path and the procedures the evaluator checks. It ships as a plugin for Claude Code (`.claude-plugin/marketplace.json`) and as a Gemini CLI extension (`gemini-extension.json`).
+
+### In the browser
+
+The running game exposes the same kind of tools through WebMCP (`navigator.modelContext`), where the browser provides it. It also exposes them on `window.forkliftSimulator`, and through `postMessage` for pages that host it in an iframe:
+
+```js
+await forkliftSimulator.call('forklift_command', { name: 'mount' });
+await forkliftSimulator.call('forklift_controls', { accelerator: 0.4, steer: -0.2 });
+const state = await forkliftSimulator.call('forklift_state');
+```
+
+## Autonomous fleet
+
+The fleet trucks are autonomous electric counterbalance trucks that share the aisles with you. Jobs are auctioned to the cheapest idle truck (contract net). Routes are planned with cooperative A* over a space-time reservation table, and zone locks let only one truck manoeuvre in a zone at a time. The autopilot then drives each truck through the real physics, using pedals, steering and the fork levers, not by moving it directly. Try it with `?fleet=3` in the browser, or with `fleet_spawn` and `fleet_dispatch` over MCP.
+
+## Signed, replayable runs
+
+Every input is recorded by tick. `run_sign` produces a run record (seed, settings, inputs and outcome) signed with ML-DSA-65, the NIST FIPS 204 post-quantum signature. `run_verify` checks every signature. With `replay: true` it also re-runs the inputs in the headless sim, compares the outcome, and countersigns the score if it matches.
+
+## Embed it
+
+`src/embed.js` mounts the full game into any element. The package isn't on npm yet; until it is, install it from GitHub:
+
+```sh
+npm install github:nirholas/forklift-simulator
+```
+
+```js
+import { mountForkliftSimulator, HOSTED_ASSETS } from '@nirholas/forklift-simulator';
+
+const game = await mountForkliftSimulator(document.getElementById('app'), {
+  seed: 7,
+  quality: 'medium',        // 'low' | 'medium' | 'high'
+  fleet: 2,                 // autonomous trucks, 0-6
+  assetBase: HOSTED_ASSETS, // load textures, HDRI and models from the hosted copy
+});
+game.newRun('free');        // or 'shift'
+```
+
+The scanned textures, HDRI and props live in `public/`. Serve that folder yourself and pass its URL as `assetBase`, or use `HOSTED_ASSETS` to load them from forklift-simulator.pages.dev. If an asset fails to load, the game uses its procedural version instead.
+
+The headless simulation works on its own, in Node or the browser, without three.js:
+
+```js
+import { Sim, Fleet } from '@nirholas/forklift-simulator/sim';
+
+const sim = await Sim.create({ seed: 1 });
+const fleet = new Fleet(sim, { count: 2 });       // autonomous trucks with a demo workload
+for (let i = 0; i < 30 * 120; i++) sim.step();    // 30 simulated seconds at 120 Hz
+for (const bot of fleet.snapshot().bots) console.log(bot.id, bot.phase, bot.position);
+```
+
+## Project layout
+
+```
+src/sim/          headless, deterministic simulation (Rapier, no three.js, no DOM)
+src/render/       three.js views built from the same layout data
+src/game.js       browser game loop, cameras, input, HUD, audio
+src/agent/        WebMCP tools, window API, postMessage bridge
+src/pq/           ML-DSA-65 run records
+mcp/              MCP server over the headless sim
+plugins/          agent plugin and skill
+docs/research/    sourced truck specs and operating procedures
+```
+
+[AGENTS.md](AGENTS.md) has the full layout and the rules for changing the code. The main one is that the sim must stay deterministic.
+
+## Credits and licence
+
+Built with [three.js](https://threejs.org/), [Rapier](https://rapier.rs/), [@noble/post-quantum](https://github.com/paulmillr/noble-post-quantum) and [Vite](https://vite.dev/). The props, textures and HDRI are CC0 assets from [Poly Haven](https://polyhaven.com/); [ASSETS.md](ASSETS.md) credits each one. The forklift model, the procedural textures and all the audio are original to this project.
+
+The code doesn't have a licence yet.

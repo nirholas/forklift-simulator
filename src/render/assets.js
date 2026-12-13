@@ -6,12 +6,15 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || './';
+// Hosted copy of public/ (CORS open), for apps that embed the npm package without copying the assets.
+export const HOSTED_ASSETS = 'https://forklift-simulator.pages.dev/';
 
 export const PROPS = ['small_lpg_tank', 'Barrel_01', 'wooden_crate_01', 'cardboard_box_01', 'rollershutter_door', 'mounted_fluorescent_lights', 'metal_office_desk', 'WetFloorSign_01', 'hand_truck', 'metal_trash_can', 'CoffeeCart_01', 'steel_frame_shelves_01', 'concrete_road_barrier', 'industrial_storage_cart', 'security_camera_01', 'wall_clock', 'metal_stool_01'];
 
 export class AssetLibrary {
-	constructor(renderer, onProgress = () => {}) {
+	constructor(renderer, onProgress = () => {}, base = BASE) {
 		this.renderer = renderer;
+		this.base = base.endsWith('/') ? base : `${base}/`;
 		this.onProgress = onProgress;
 		this.gltf = new GLTFLoader();
 		this.gltf.setMeshoptDecoder(MeshoptDecoder);
@@ -36,7 +39,7 @@ export class AssetLibrary {
 	}
 
 	async _env() {
-		const hdr = await new HDRLoader().loadAsync(`${BASE}hdri/empty_warehouse_01_1k.hdr`);
+		const hdr = await new HDRLoader().loadAsync(`${this.base}hdri/empty_warehouse_01_1k.hdr`);
 		hdr.mapping = THREE.EquirectangularReflectionMapping;
 		const pmrem = new THREE.PMREMGenerator(this.renderer);
 		this.env = pmrem.fromEquirectangular(hdr).texture;
@@ -46,7 +49,7 @@ export class AssetLibrary {
 
 	async _pbr(id) {
 		const load = (n, srgb) =>
-			this.tex.loadAsync(`${BASE}textures/${id}/${n}.jpg`).then((t) => {
+			this.tex.loadAsync(`${this.base}textures/${id}/${n}.jpg`).then((t) => {
 				t.wrapS = t.wrapT = THREE.RepeatWrapping;
 				t.anisotropy = 8;
 				if (srgb) t.colorSpace = THREE.SRGBColorSpace;
@@ -82,7 +85,7 @@ export class AssetLibrary {
 	}
 
 	async _model(id, path) {
-		const g = await this.gltf.loadAsync(`${BASE}${path}`);
+		const g = await this.gltf.loadAsync(`${this.base}${path}`);
 		g.scene.traverse((o) => {
 			if (o.isMesh) {
 				o.castShadow = true;
@@ -93,7 +96,7 @@ export class AssetLibrary {
 	}
 
 	async _forkliftIndex() {
-		const r = await fetch(`${BASE}models/forklifts/index.json`);
+		const r = await fetch(`${this.base}models/forklifts/index.json`);
 		if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return;
 		this.forklifts = await r.json();
 	}

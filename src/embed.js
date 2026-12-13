@@ -1,9 +1,13 @@
 // Embeddable entry: mount the full game into any element.
 //
-//   import { mountForkliftSimulator } from '@nirholas/forklift-simulator';
-//   const game = await mountForkliftSimulator(document.getElementById('app'), { seed: 7 });
+//   import { mountForkliftSimulator, HOSTED_ASSETS } from '@nirholas/forklift-simulator';
+//   const game = await mountForkliftSimulator(document.getElementById('app'), { seed: 7, assetBase: HOSTED_ASSETS });
 //
-// This is how three.ws hosts it at /play/forklift.
+// Options: seed, quality ('low' | 'medium' | 'high'), fleet (0-6 autonomous trucks),
+// embedded, agentApi (false to skip WebMCP / window API), assetBase (where public/ is
+// served; HOSTED_ASSETS uses the public copy, missing assets fall back to procedural).
+//
+// Host pages such as three.ws (/play/forklift) mount the game through this entry.
 import './style.css';
 import { Game } from './game.js';
 import { exposeAgentApi } from './agent/webmcp.js';
@@ -16,4 +20,5 @@ export async function mountForkliftSimulator(el, opts = {}) {
 }
 
 export { Game };
+export { HOSTED_ASSETS } from './render/assets.js';
 export * as sim from './sim/index.js';
