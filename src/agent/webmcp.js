@@ -4,7 +4,25 @@
 //  - postMessage RPC so an embedding host (three.ws) can drive and observe it
 import { makeTools } from './tools.js';
 
-export function exposeAgentApi(game) {
+/**
+ * @param {object} game
+ * @param {{ allowedOrigins?: string[] | '*' }} [opts] Origins allowed to drive the game over
+ *   postMessage and to receive its events. Default '*': any page that embeds the game may
+ *   control it. Only game state is reachable (no keys, no storage), so open embedding is the
+ *   default; pass a list to lock it down.
+ */
+export function exposeAgentApi(game, opts = {}) {
+	const allowed = opts.allowedOrigins ?? '*';
+	const originOk = (o) => allowed === '*' || (Array.isArray(allowed) && (allowed.includes(o) || (o === location.origin && allowed.includes('self'))));
+	let parentOrigin = '*';
+	if (allowed !== '*') {
+		try {
+			parentOrigin = document.referrer ? new URL(document.referrer).origin : null;
+		} catch {
+			parentOrigin = null;
+		}
+		if (parentOrigin && !originOk(parentOrigin)) parentOrigin = null;
+	}
 	const tools = makeTools(() => game.sim);
 	const mc = typeof navigator !== 'undefined' ? navigator.modelContext : null;
 	if (mc) {
@@ -32,6 +50,7 @@ export function exposeAgentApi(game) {
 	addEventListener('message', async (ev) => {
 		const m = ev.data;
 		if (!m || typeof m !== 'object' || m.type !== 'forklift:call') return;
+		if (!originOk(ev.origin)) return;
 		const reply = (body) => ev.source && ev.source.postMessage({ type: 'forklift:result', id: m.id, ...body }, ev.origin === 'null' ? '*' : ev.origin);
 		try {
 			reply({ result: await api.call(m.name, m.args) });
@@ -39,11 +58,11 @@ export function exposeAgentApi(game) {
 			reply({ error: String(err.message || err) });
 		}
 	});
-	if (parent !== globalThis) {
+	if (parent !== globalThis && parentOrigin) {
 		game.on((e) => {
-			if (['objective', 'violation', 'shift-complete', 'run', 'tipover'].includes(e.type)) parent.postMessage({ type: 'forklift:event', event: { ...e, cert: undefined } }, '*');
+			if (['objective', 'violation', 'shift-complete', 'run', 'tipover'].includes(e.type)) parent.postMessage({ type: 'forklift:event', event: { ...e, cert: undefined } }, parentOrigin);
 		});
-		parent.postMessage({ type: 'forklift:ready', tools: api.tools }, '*');
+		parent.postMessage({ type: 'forklift:ready', tools: api.tools }, parentOrigin);
 	}
 	return api;
 }

@@ -4,7 +4,8 @@
 //   const game = await mountForkliftSimulator(document.getElementById('app'), { seed: 7, assetBase: HOSTED_ASSETS });
 //
 // Options: seed, quality ('low' | 'medium' | 'high'), fleet (0-6 autonomous trucks),
-// embedded, agentApi (false to skip WebMCP / window API), assetBase (where public/ is
+// embedded, agentApi (false to skip WebMCP / window API), allowedOrigins (postMessage
+// callers allowed to drive the game; default '*'), assetBase (where public/ is
 // served; HOSTED_ASSETS uses the public copy, missing assets fall back to procedural).
 //
 // Host pages such as three.ws (/play/forklift) mount the game through this entry.
@@ -15,7 +16,7 @@ import { exposeAgentApi } from './agent/webmcp.js';
 export async function mountForkliftSimulator(el, opts = {}) {
 	const game = new Game(el, opts);
 	await game.start();
-	if (opts.agentApi !== false) exposeAgentApi(game);
+	if (opts.agentApi !== false) exposeAgentApi(game, { allowedOrigins: opts.allowedOrigins });
 	return game;
 }
 
