@@ -13,7 +13,17 @@ test('A1: validateRecord rejects oversized or malformed records', () => {
 	assert.throws(() => validateRecord({ ...base(), game: 'other' }), /forklift-simulator/);
 	assert.throws(() => validateRecord({ ...base(), seed: 0 }), /seed/);
 	assert.throws(() => validateRecord({ ...base(), inputs: 'x' }), /inputs/);
-	assert.throws(() => validateRecord({ ...base(), inputs: [[5, 'x', 'key', {}], [2, 'x', 'key', {}]] }), /order/);
+	assert.throws(
+		() =>
+			validateRecord({
+				...base(),
+				inputs: [
+					[5, 'x', 'key', {}],
+					[2, 'x', 'key', {}],
+				],
+			}),
+		/order/,
+	);
 	assert.throws(() => validateRecord({ ...base(), inputs: [[1, 'zz']] }), /malformed/);
 	assert.throws(() => validateRecord({ ...base(), settings: [] }), /settings/);
 	assert.throws(() => validateRecord(null), /object/);

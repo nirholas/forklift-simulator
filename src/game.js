@@ -71,9 +71,13 @@ export class Game {
 		this.scene.environmentIntensity = 0.55;
 		// Scanned materials, warehouse HDRI and real props (all optional).
 		const loading = document.getElementById('loading');
-		this.lib = new AssetLibrary(this.renderer, (f) => {
-			if (loading) loading.textContent = `Loading the warehouse… ${Math.round(f * 100)}%`;
-		}, this.opts.assetBase);
+		this.lib = new AssetLibrary(
+			this.renderer,
+			(f) => {
+				if (loading) loading.textContent = `Loading the warehouse… ${Math.round(f * 100)}%`;
+			},
+			this.opts.assetBase,
+		);
 		await this.lib.loadAll();
 		if (this.lib.env) {
 			this.scene.environment = this.lib.env;
@@ -422,7 +426,12 @@ export class Game {
 		if (e.type === 'message' && e.message) this.hud.toast(e.message, e.ok === false ? 'warn' : 'info');
 		else if (e.type === 'violation') this.hud.toast(`${e.label} (−${e.points}) · ${e.ref}`, 'bad', 6);
 		else if (e.type === 'objective') this.hud.toast(`✔ ${e.title}`, 'good', 5);
-		else if (e.type === 'tipover') this.hud.toast(e.seatbelt ? 'TIP-OVER. You stayed belted in and braced: that is what saves lives.' : 'TIP-OVER without a seatbelt. In a real truck, jumping clear is how operators are crushed.', 'bad', 10);
+		else if (e.type === 'tipover')
+			this.hud.toast(
+				e.seatbelt ? 'TIP-OVER. You stayed belted in and braced: that is what saves lives.' : 'TIP-OVER without a seatbelt. In a real truck, jumping clear is how operators are crushed.',
+				'bad',
+				10,
+			);
 		else if (e.type === 'engine-stop' && e.reason === 'fuel') this.hud.toast('Engine stalled: fuel line is empty.', 'warn');
 		if (e.type === 'objective' && e.id === 'park' && !this.reported) this._finishShift();
 	}

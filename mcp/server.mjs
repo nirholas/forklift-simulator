@@ -131,7 +131,13 @@ function summary(w) {
 		tick: snap.tick,
 		score: snap.safety.score,
 		recentViolations: snap.safety.violations.slice(-8).map((v) => ({ t: v.t, code: v.code, label: v.label, points: v.points })),
-		operator: { state: snap.operator.state, position: snap.operator.position.map((v) => Math.round(v * 100) / 100), truck: snap.operator.truck, carrying: snap.operator.carrying, ppe: snap.operator.ppe },
+		operator: {
+			state: snap.operator.state,
+			position: snap.operator.position.map((v) => Math.round(v * 100) / 100),
+			truck: snap.operator.truck,
+			carrying: snap.operator.carrying,
+			ppe: snap.operator.ppe,
+		},
 		trucks: [...sim.trucks.values()].map((t) => truckBrief(t, sim)),
 		objectives: snap.tasks.objectives.map((o) => ({ id: o.id, title: o.title, done: o.done, progress: o.progress })),
 		docks: snap.docks,
@@ -145,7 +151,14 @@ function messagesSince(w) {
 		.drainEvents()
 		.filter((e) => ['message', 'violation', 'objective', 'engine-start', 'engine-stop', 'tipover', 'fleet-job', 'pallet-drop'].includes(e.type))
 		.slice(-25)
-		.map((e) => ({ t: Math.round(e.t * 10) / 10, type: e.type, ...(e.message ? { message: e.message } : {}), ...(e.label ? { label: e.label } : {}), ...(e.title ? { title: e.title } : {}), ...(e.state ? { state: e.state, job: e.id } : {}) }));
+		.map((e) => ({
+			t: Math.round(e.t * 10) / 10,
+			type: e.type,
+			...(e.message ? { message: e.message } : {}),
+			...(e.label ? { label: e.label } : {}),
+			...(e.title ? { title: e.title } : {}),
+			...(e.state ? { state: e.state, job: e.id } : {}),
+		}));
 }
 
 const ok = (data, text) => ({ data, text: text || JSON.stringify(data, null, 2) });
@@ -157,7 +170,8 @@ const tools = [
 	{
 		name: 'world_create',
 		title: 'Create a warehouse world',
-		description: 'Create a fresh deterministic warehouse simulation (racking, docks with trailers, LPG truck FL-1, operator on foot). Optionally spawn an autonomous fleet. Returns the world id and initial state.',
+		description:
+			'Create a fresh deterministic warehouse simulation (racking, docks with trailers, LPG truck FL-1, operator on foot). Optionally spawn an autonomous fleet. Returns the world id and initial state.',
 		inputSchema: {
 			type: 'object',
 			properties: {
@@ -178,7 +192,8 @@ const tools = [
 	{
 		name: 'world_state',
 		title: 'Read world state',
-		description: 'Current state: trucks (speed, fork height, tilt, load vs derated capacity, stability index, fuel), operator, docks, objectives, score, recent violations, interactions in reach, fleet.',
+		description:
+			'Current state: trucks (speed, fork height, tilt, load vs derated capacity, stability index, fuel), operator, docks, objectives, score, recent violations, interactions in reach, fleet.',
 		inputSchema: { type: 'object', properties: { world: worldArg, pallets: { type: 'boolean', default: false, description: 'Include every pallet position (large).' } }, additionalProperties: false },
 		annotations: { readOnlyHint: true, openWorldHint: false },
 		handler: async (a) => {
@@ -280,7 +295,8 @@ const tools = [
 	{
 		name: 'truck_start',
 		title: 'Board and start a truck',
-		description: 'Convenience for the full start-up: walk to the step, climb on (three points of contact), fasten the seatbelt, neutral, key on, crank until it fires, release the parking brake. Fails honestly if the truck will not start (e.g. LPG valve closed or cylinder empty).',
+		description:
+			'Convenience for the full start-up: walk to the step, climb on (three points of contact), fasten the seatbelt, neutral, key on, crank until it fires, release the parking brake. Fails honestly if the truck will not start (e.g. LPG valve closed or cylinder empty).',
 		inputSchema: { type: 'object', properties: { world: worldArg, truck: truckArg }, additionalProperties: false },
 		handler: async (a) => {
 			const w = await getWorld(a.world);
@@ -312,7 +328,8 @@ const tools = [
 	{
 		name: 'truck_goto',
 		title: 'Drive a truck to a point',
-		description: 'Plan a collision-free route on the warehouse grid and drive there with the autopilot (real physics, pedals and steering, yields to pedestrians and trucks). For FL-1 the operator must be seated with the engine running.',
+		description:
+			'Plan a collision-free route on the warehouse grid and drive there with the autopilot (real physics, pedals and steering, yields to pedestrians and trucks). For FL-1 the operator must be seated with the engine running.',
 		inputSchema: {
 			type: 'object',
 			required: ['x', 'z'],
@@ -338,8 +355,14 @@ const tools = [
 	{
 		name: 'truck_pick_pallet',
 		title: 'Pick up a pallet',
-		description: 'Route to a floor-level pallet, square up on its entry axis, set the forks to entry height, drive in, lift, tilt back and reverse out: the real sequence, with physics. Use world_state(pallets) to find ids.',
-		inputSchema: { type: 'object', required: ['pallet'], properties: { world: worldArg, truck: truckArg, pallet: { type: 'string' }, maxSeconds: { type: 'number', minimum: 1, maximum: MAX_ADVANCE, default: 240 } }, additionalProperties: false },
+		description:
+			'Route to a floor-level pallet, square up on its entry axis, set the forks to entry height, drive in, lift, tilt back and reverse out: the real sequence, with physics. Use world_state(pallets) to find ids.',
+		inputSchema: {
+			type: 'object',
+			required: ['pallet'],
+			properties: { world: worldArg, truck: truckArg, pallet: { type: 'string' }, maxSeconds: { type: 'number', minimum: 1, maximum: MAX_ADVANCE, default: 240 } },
+			additionalProperties: false,
+		},
 		handler: async (a) => {
 			const w = await getWorld(a.world);
 			const id = a.truck || 'FL-1';
@@ -365,7 +388,14 @@ const tools = [
 		inputSchema: {
 			type: 'object',
 			required: ['x', 'z'],
-			properties: { world: worldArg, truck: truckArg, x: { type: 'number' }, z: { type: 'number' }, yawDeg: { type: 'number', default: 0 }, maxSeconds: { type: 'number', minimum: 1, maximum: MAX_ADVANCE, default: 240 } },
+			properties: {
+				world: worldArg,
+				truck: truckArg,
+				x: { type: 'number' },
+				z: { type: 'number' },
+				yawDeg: { type: 'number', default: 0 },
+				maxSeconds: { type: 'number', minimum: 1, maximum: MAX_ADVANCE, default: 240 },
+			},
 			additionalProperties: false,
 		},
 		handler: async (a) => {
@@ -392,8 +422,14 @@ const tools = [
 	{
 		name: 'operator_walk',
 		title: 'Walk the operator',
-		description: 'Walk on foot to a point (x, z) in metres. The warehouse floor spans x -40..40, z -25..25; the PPE station is near (39.5, 13.4), the propane cage outside at (42.4, 15.2), FL-1 parks near (33.5, 19).',
-		inputSchema: { type: 'object', required: ['x', 'z'], properties: { world: worldArg, x: { type: 'number' }, z: { type: 'number' }, run: { type: 'boolean', default: false } }, additionalProperties: false },
+		description:
+			'Walk on foot to a point (x, z) in metres. The warehouse floor spans x -40..40, z -25..25; the PPE station is near (39.5, 13.4), the propane cage outside at (42.4, 15.2), FL-1 parks near (33.5, 19).',
+		inputSchema: {
+			type: 'object',
+			required: ['x', 'z'],
+			properties: { world: worldArg, x: { type: 'number' }, z: { type: 'number' }, run: { type: 'boolean', default: false } },
+			additionalProperties: false,
+		},
 		handler: async (a) => {
 			const w = await getWorld(a.world);
 			const r = walkTo(w, a.x, a.z, a.run);
@@ -403,7 +439,8 @@ const tools = [
 	{
 		name: 'operator_interact',
 		title: 'Use something in reach',
-		description: 'Perform an interaction in reach (ids from world_state.interactables): inspection points, LPG valve/coupler/strap/pin/leak check, propane cage, PPE, dock door/restraint/leveler, climbing on. Omit id to list what is in reach.',
+		description:
+			'Perform an interaction in reach (ids from world_state.interactables): inspection points, LPG valve/coupler/strap/pin/leak check, propane cage, PPE, dock door/restraint/leveler, climbing on. Omit id to list what is in reach.',
 		inputSchema: { type: 'object', properties: { world: worldArg, id: { type: 'string' } }, additionalProperties: false },
 		annotations: { readOnlyHint: false },
 		handler: async (a) => {
@@ -419,7 +456,11 @@ const tools = [
 		name: 'fleet_spawn',
 		title: 'Spawn autonomous trucks',
 		description: 'Add autonomous electric trucks to a world. With demo=true they run an endless two-shuttle workload; otherwise they wait for fleet_dispatch jobs.',
-		inputSchema: { type: 'object', properties: { world: worldArg, count: { type: 'integer', minimum: 1, maximum: 6, default: 3 }, demo: { type: 'boolean', default: false } }, additionalProperties: false },
+		inputSchema: {
+			type: 'object',
+			properties: { world: worldArg, count: { type: 'integer', minimum: 1, maximum: 6, default: 3 }, demo: { type: 'boolean', default: false } },
+			additionalProperties: false,
+		},
 		handler: async (a) => {
 			const w = await getWorld(a.world);
 			if (w.sim.fleet && w.sim.fleet.bots.length) return ok({ ok: false, reason: 'this world already has a fleet' });
@@ -431,8 +472,14 @@ const tools = [
 	{
 		name: 'fleet_dispatch',
 		title: 'Dispatch a pallet move',
-		description: 'Post a job for the fleet: move pallet to (x, z) with entry facing yawDeg. Jobs are auctioned to the cheapest idle truck (contract-net) and routed with cooperative A*. Advance time (world_advance) to let them work.',
-		inputSchema: { type: 'object', required: ['pallet', 'x', 'z'], properties: { world: worldArg, pallet: { type: 'string' }, x: { type: 'number' }, z: { type: 'number' }, yawDeg: { type: 'number', default: 0 } }, additionalProperties: false },
+		description:
+			'Post a job for the fleet: move pallet to (x, z) with entry facing yawDeg. Jobs are auctioned to the cheapest idle truck (contract-net) and routed with cooperative A*. Advance time (world_advance) to let them work.',
+		inputSchema: {
+			type: 'object',
+			required: ['pallet', 'x', 'z'],
+			properties: { world: worldArg, pallet: { type: 'string' }, x: { type: 'number' }, z: { type: 'number' }, yawDeg: { type: 'number', default: 0 } },
+			additionalProperties: false,
+		},
 		handler: async (a) => {
 			const w = await getWorld(a.world);
 			if (!w.sim.fleet || !w.sim.fleet.bots.length) throw new McpError(INVALID_PARAMS, 'No fleet in this world: call fleet_spawn first.');
@@ -467,7 +514,8 @@ const tools = [
 	{
 		name: 'run_sign',
 		title: 'Sign the run (ML-DSA-65)',
-		description: 'Produce this world’s run record (seed, settings, every input by tick, outcome) signed by this server with ML-DSA-65, a NIST FIPS 204 post-quantum signature. Anyone can replay and verify it.',
+		description:
+			'Produce this world’s run record (seed, settings, every input by tick, outcome) signed by this server with ML-DSA-65, a NIST FIPS 204 post-quantum signature. Anyone can replay and verify it.',
 		inputSchema: { type: 'object', properties: { world: worldArg }, additionalProperties: false },
 		handler: async (a) => {
 			const w = await getWorld(a.world);
@@ -479,8 +527,14 @@ const tools = [
 	{
 		name: 'run_verify',
 		title: 'Verify a signed run',
-		description: 'Check every ML-DSA-65 signature on a run document. With replay=true, re-run its inputs in the headless sim, compare the outcome, and if it matches add this server’s verifier countersignature.',
-		inputSchema: { type: 'object', required: ['document'], properties: { document: { type: 'string', description: 'The signed run document as JSON text.' }, replay: { type: 'boolean', default: false } }, additionalProperties: false },
+		description:
+			'Check every ML-DSA-65 signature on a run document. With replay=true, re-run its inputs in the headless sim, compare the outcome, and if it matches add this server’s verifier countersignature.',
+		inputSchema: {
+			type: 'object',
+			required: ['document'],
+			properties: { document: { type: 'string', description: 'The signed run document as JSON text.' }, replay: { type: 'boolean', default: false } },
+			additionalProperties: false,
+		},
 		annotations: { readOnlyHint: false, openWorldHint: false },
 		handler: async (a) => {
 			if (Buffer.byteLength(a.document) > MAX_DOCUMENT_BYTES) throw new McpError(INVALID_PARAMS, `document larger than ${MAX_DOCUMENT_BYTES} bytes`);
@@ -553,7 +607,10 @@ const resources = [
 		mimeType: 'application/json',
 		read: async () =>
 			JSON.stringify(
-				Object.values(TRUCKS).map((s) => ({ ...s, capacityAt: { '24in@0m': deratedCapacityKg(s, 0, s.loadCentre), '36in@0m': deratedCapacityKg(s, 0, 0.9144), '24in@max': deratedCapacityKg(s, s.maxForkHeight, s.loadCentre) } })),
+				Object.values(TRUCKS).map((s) => ({
+					...s,
+					capacityAt: { '24in@0m': deratedCapacityKg(s, 0, s.loadCentre), '36in@0m': deratedCapacityKg(s, 0, 0.9144), '24in@max': deratedCapacityKg(s, s.maxForkHeight, s.loadCentre) },
+				})),
 				null,
 				2,
 			),
@@ -632,7 +689,13 @@ const prompts = [
 		description: 'Verify a signed run record, replay it, and write an operator evaluation.',
 		arguments: [{ name: 'document', description: 'Signed run JSON', required: true }],
 		render: async ({ document }) => [
-			{ role: 'user', content: { type: 'text', text: `Verify this run with run_verify (replay=true). If it checks out, write a short OSHA 1910.178(l)(4) style evaluation: strengths, each observation with its reference, and whether retraining is warranted.\n\n${document}` } },
+			{
+				role: 'user',
+				content: {
+					type: 'text',
+					text: `Verify this run with run_verify (replay=true). If it checks out, write a short OSHA 1910.178(l)(4) style evaluation: strengths, each observation with its reference, and whether retraining is warranted.\n\n${document}`,
+				},
+			},
 		],
 	},
 ];

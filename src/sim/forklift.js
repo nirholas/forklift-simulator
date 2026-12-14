@@ -443,7 +443,7 @@ export class Forklift {
 		}
 		v.updateVehicle(dt, undefined, groups(GROUP.TRUCK, GROUP.STATIC | GROUP.TRAILER));
 
-		this.horn = !!c.horn && (this.key !== 'off');
+		this.horn = !!c.horn && this.key !== 'off';
 		this.backupAlarm = s.backupAlarm && running && this.direction === 'R';
 	}
 

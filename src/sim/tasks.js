@@ -108,8 +108,7 @@ function buildShift(sim) {
 	const tin = L.trailers.find((t) => t.id === 'T-IN');
 	const inLanes = L.lanes.filter((l) => l.dock === tin.dock);
 	const half = 1.35;
-	const inTrailer = (t) => (s) =>
-		palletsInBox(s, t.x - half, t.x + half, s.trailers.get(t.id).frontZ(), s.trailers.get(t.id).rearZ(), -0.5, 1).filter(settled);
+	const inTrailer = (t) => (s) => palletsInBox(s, t.x - half, t.x + half, s.trailers.get(t.id).frontZ(), s.trailers.get(t.id).rearZ(), -0.5, 1).filter(settled);
 	const trailerInitialIds = new Set(sim.layout.pallets.filter((p) => p.where.startsWith('T-IN')).map((p) => p.id));
 	const emptySlotsIds = new Set(L.slots.filter((s) => s.bay <= 2 && s.level > 0).map((s) => s.id));
 	void emptySlotsIds;

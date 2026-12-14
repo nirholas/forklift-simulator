@@ -213,7 +213,10 @@ export class Hud {
 			this.lastTasksJson = tj;
 			const current = snap.tasks.objectives.find((o) => !o.done);
 			this.tasks.innerHTML = `<h4>Shift</h4>${snap.tasks.objectives
-				.map((o) => `<div class="fs-task${o.done ? ' fs-done' : ''}${o === current ? ' fs-cur' : ''}"><span>${o.done ? '✔' : '○'}</span> ${esc(o.title)}${o.progress ? ` <em>${esc(o.progress)}</em>` : ''}${o === current ? `<p>${esc(o.detail)}</p>` : ''}</div>`)
+				.map(
+					(o) =>
+						`<div class="fs-task${o.done ? ' fs-done' : ''}${o === current ? ' fs-cur' : ''}"><span>${o.done ? '✔' : '○'}</span> ${esc(o.title)}${o.progress ? ` <em>${esc(o.progress)}</em>` : ''}${o === current ? `<p>${esc(o.detail)}</p>` : ''}</div>`,
+				)
 				.join('')}`;
 		}
 		// Pre-shift checklist while the inspection objective is current.

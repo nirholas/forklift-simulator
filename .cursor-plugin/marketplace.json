@@ -1,8 +1,14 @@
 {
   "name": "forklift-simulator",
   "owner": { "name": "nirholas" },
-  "metadata": { "description": "Plugin for Forklift Simulator: a realistic physics forklift and warehouse you can operate from an AI agent." },
+  "metadata": {
+    "description": "Plugin for Forklift Simulator: a realistic physics forklift and warehouse you can operate from an AI agent."
+  },
   "plugins": [
-    { "name": "forklift-simulator", "source": "plugins/forklift-simulator", "description": "Drive a realistic physics forklift from an AI agent: walk the warehouse, change LPG cylinders, pick and place pallets, load trailers, run an autonomous fleet, and sign or verify runs with post-quantum ML-DSA-65." }
+    {
+      "name": "forklift-simulator",
+      "source": "plugins/forklift-simulator",
+      "description": "Drive a realistic physics forklift from an AI agent: walk the warehouse, change LPG cylinders, pick and place pallets, load trailers, run an autonomous fleet, and sign or verify runs with post-quantum ML-DSA-65."
+    }
   ]
 }

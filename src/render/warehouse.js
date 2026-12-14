@@ -237,7 +237,14 @@ export class WarehouseView {
 			}
 			seg(axis, cur, to, at, 0, H, outward);
 		};
-		wall('x', b.minX, b.maxX, b.minZ - w / 2, -1, L.docks.map((d) => [d.x - d.doorWidth / 2, d.x + d.doorWidth / 2, d.doorHeight]));
+		wall(
+			'x',
+			b.minX,
+			b.maxX,
+			b.minZ - w / 2,
+			-1,
+			L.docks.map((d) => [d.x - d.doorWidth / 2, d.x + d.doorWidth / 2, d.doorHeight]),
+		);
 		wall('x', b.minX, b.maxX, b.maxZ + w / 2, 1, []);
 		wall('z', b.minZ, b.maxZ, b.minX - w / 2, -1, []);
 		const g = L.gradeDoor;
@@ -481,7 +488,7 @@ export class WarehouseView {
 			for (const s of [-1, 1]) {
 				const door = box(outerW / 2, outerH - 0.1, 0.04, M.trailerSkin, 0, 0, 0);
 				const pivot = new THREE.Group();
-				pivot.position.set(s * outerW / 2, T.floorTop + outerH / 2, def.rearZ);
+				pivot.position.set((s * outerW) / 2, T.floorTop + outerH / 2, def.rearZ);
 				door.position.set((-s * outerW) / 4, 0, 0);
 				pivot.add(door);
 				pivot.rotation.y = s * -Math.PI * 0.5 * (def.doorsOpen ? 1 : 0) * -1;
@@ -608,7 +615,11 @@ export class WarehouseView {
 		add(['SPEED LIMIT', '5', 'MPH'], 0.9, 1.2, b.maxX - 0.17, 2.6, 4, -Math.PI / 2, { w: 300, h: 400, bg: '#ffffff', fg: '#111' });
 		add(['CAUTION', 'FORKLIFT TRAFFIC'], 1.6, 0.6, L.office.maxX + 0.09, 2.6, L.office.minZ + 2, Math.PI / 2, { bg: '#f2c200', fg: '#111', border: '#111' });
 		add(['AUTHORIZED', 'OPERATORS ONLY'], 1.2, 0.5, b.maxX - 0.17, 2.0, 16.5, -Math.PI / 2, { bg: '#ffffff', fg: '#b3001b', border: '#b3001b' });
-		add(['PPE REQUIRED', 'Vest · Hard hat · Safety shoes', 'Gloves + eye protection for LPG'], 1.4, 0.8, b.maxX - 0.17, 2.2, L.ppeStation.position[2] + 0.2, -Math.PI / 2, { bg: '#1d4e9e', fg: '#fff', border: '#fff' });
+		add(['PPE REQUIRED', 'Vest · Hard hat · Safety shoes', 'Gloves + eye protection for LPG'], 1.4, 0.8, b.maxX - 0.17, 2.2, L.ppeStation.position[2] + 0.2, -Math.PI / 2, {
+			bg: '#1d4e9e',
+			fg: '#fff',
+			border: '#fff',
+		});
 		add(['INBOUND'], 1.6, 0.4, L.docks[1].x, 3.6, b.minZ + 0.06, 0, { bg: '#1d3b6e', fg: '#fff' });
 		add(['OUTBOUND'], 1.6, 0.4, L.docks[2].x, 3.6, b.minZ + 0.06, 0, { bg: '#0b6b2f', fg: '#fff' });
 		for (const d of L.docks) add([d.id], 0.6, 0.4, d.x + d.doorWidth / 2 - 0.4, 3.6, b.minZ + 0.06, 0, { bg: '#fff', fg: '#111' });

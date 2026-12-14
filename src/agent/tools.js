@@ -7,7 +7,8 @@ export function makeTools(getSim) {
 	return [
 		{
 			name: 'forklift_state',
-			description: 'Current simulator state: trucks (speed, fork height, tilt, load, capacity, stability, fuel), operator, docks, trailers, LPG, score, violations, shift objectives and interactions in reach.',
+			description:
+				'Current simulator state: trucks (speed, fork height, tilt, load, capacity, stability, fuel), operator, docks, trailers, LPG, score, violations, shift objectives and interactions in reach.',
 			inputSchema: { type: 'object', properties: {} },
 			execute: async () => text(getSim().snapshot({ pallets: false })),
 		},

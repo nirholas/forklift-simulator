@@ -24,7 +24,12 @@ function mesh(geo, material, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0 } = {
 }
 
 function tube(points, radius, material) {
-	const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), false, 'catmullrom', 0.1);
+	const curve = new THREE.CatmullRomCurve3(
+		points.map((p) => new THREE.Vector3(...p)),
+		false,
+		'catmullrom',
+		0.1,
+	);
 	return mesh(new THREE.TubeGeometry(curve, 24, radius, 10, false), material);
 }
 
@@ -101,7 +106,13 @@ export function buildForklift(spec, { autonomous = false, label = '', lib = null
 	body.add(hood);
 	// Front fenders over the drive tyres.
 	for (const s of [-1, 1]) {
-		const f = mesh(new THREE.CylinderGeometry(spec.driveTireRadius + 0.06, spec.driveTireRadius + 0.06, 0.24, 24, 1, true, Math.PI * 0.1, Math.PI * 0.8), paint, { x: 0, y: spec.driveTireRadius, z: s * (halfW - 0.12), rx: Math.PI / 2, rz: -Math.PI / 2 });
+		const f = mesh(new THREE.CylinderGeometry(spec.driveTireRadius + 0.06, spec.driveTireRadius + 0.06, 0.24, 24, 1, true, Math.PI * 0.1, Math.PI * 0.8), paint, {
+			x: 0,
+			y: spec.driveTireRadius,
+			z: s * (halfW - 0.12),
+			rx: Math.PI / 2,
+			rz: -Math.PI / 2,
+		});
 		f.material = paint;
 		body.add(f);
 	}
@@ -109,18 +120,36 @@ export function buildForklift(spec, { autonomous = false, label = '', lib = null
 	body.add(floor);
 	// Left step with tread, and grab handle on the front-left guard leg.
 	body.add(mesh(new THREE.BoxGeometry(0.32, 0.03, 0.16), mat(0x9a9a9a, 0.5, 0.8), { x: -0.45, y: 0.36, z: -halfW - 0.02 }));
-	body.add(tube([[-0.1, 1.05, -halfW + 0.02], [-0.1, 1.5, -halfW - 0.04], [-0.12, 1.85, -halfW + 0.02]], 0.016, black));
+	body.add(
+		tube(
+			[
+				[-0.1, 1.05, -halfW + 0.02],
+				[-0.1, 1.5, -halfW - 0.04],
+				[-0.12, 1.85, -halfW + 0.02],
+			],
+			0.016,
+			black,
+		),
+	);
 
 	// --- Cowl, dash and steering.
 	const cowl = mesh(new THREE.BoxGeometry(0.28, 0.48, spec.overallWidth - 0.18), paint, { x: -0.06, y: 1.0 });
 	body.add(cowl);
 	const dashTex = signTexture(['0000.0 h', 'F N R'], { w: 256, h: 128, bg: '#0c1418', fg: '#4cf08a', border: '#203038' });
-	const dash = mesh(new THREE.PlaneGeometry(0.22, 0.11), new THREE.MeshStandardMaterial({ map: dashTex, emissive: 0xffffff, emissiveMap: dashTex, emissiveIntensity: 0.6 }), { x: -0.205, y: 1.2, z: 0, ry: -Math.PI / 2, rz: 0 });
+	const dash = mesh(new THREE.PlaneGeometry(0.22, 0.11), new THREE.MeshStandardMaterial({ map: dashTex, emissive: 0xffffff, emissiveMap: dashTex, emissiveIntensity: 0.6 }), {
+		x: -0.205,
+		y: 1.2,
+		z: 0,
+		ry: -Math.PI / 2,
+		rz: 0,
+	});
 	dash.rotation.set(0, -Math.PI / 2, 0);
 	dash.rotateX(-0.5);
 	body.add(dash);
 	const plate = signTexture(['CAP 5000 lb @ 24 in', 'MFH 189 in · LPG · Class V', 'TRUCK WT 7840 lb'], { w: 512, h: 256, bg: '#d7d7d0', fg: '#111', border: '#555' });
-	body.add(mesh(new THREE.PlaneGeometry(0.16, 0.08), new THREE.MeshStandardMaterial({ map: plate, roughness: 0.5, metalness: 0.4 }), { x: -0.06, y: 1.05, z: -(spec.overallWidth / 2 - 0.08), ry: Math.PI }));
+	body.add(
+		mesh(new THREE.PlaneGeometry(0.16, 0.08), new THREE.MeshStandardMaterial({ map: plate, roughness: 0.5, metalness: 0.4 }), { x: -0.06, y: 1.05, z: -(spec.overallWidth / 2 - 0.08), ry: Math.PI }),
+	);
 	const column = mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.5, 12), black, { x: -0.3, y: 1.25, rz: 0.55 });
 	body.add(column);
 	const wheelPivot = new THREE.Group();
@@ -186,8 +215,27 @@ export function buildForklift(spec, { autonomous = false, label = '', lib = null
 	const gRearX = rearX + 0.62;
 	const legs = [];
 	for (const s of [-1, 1]) {
-		legs.push(tube([[gFrontX + 0.05, 0.98, s * (halfW - 0.06)], [gFrontX, 1.6, s * (halfW - 0.06)], [gFrontX - 0.05, gH, s * (halfW - 0.06)]], 0.032, black));
-		legs.push(tube([[gRearX, 1.04, s * (halfW - 0.06)], [gRearX - 0.02, gH, s * (halfW - 0.06)]], 0.03, black));
+		legs.push(
+			tube(
+				[
+					[gFrontX + 0.05, 0.98, s * (halfW - 0.06)],
+					[gFrontX, 1.6, s * (halfW - 0.06)],
+					[gFrontX - 0.05, gH, s * (halfW - 0.06)],
+				],
+				0.032,
+				black,
+			),
+		);
+		legs.push(
+			tube(
+				[
+					[gRearX, 1.04, s * (halfW - 0.06)],
+					[gRearX - 0.02, gH, s * (halfW - 0.06)],
+				],
+				0.03,
+				black,
+			),
+		);
 	}
 	legs.forEach((l) => body.add(l));
 	const slats = [];
@@ -199,22 +247,36 @@ export function buildForklift(spec, { autonomous = false, label = '', lib = null
 	const lights = {};
 	for (const s of [-1, 1]) {
 		const wl = mesh(new THREE.BoxGeometry(0.08, 0.08, 0.1), black, { x: gFrontX - 0.02, y: gH - 0.08, z: s * (halfW - 0.12) });
-		const lens = mesh(new THREE.CircleGeometry(0.035, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4dd, emissiveIntensity: 0 }), { x: gFrontX + 0.031, y: gH - 0.08, z: s * (halfW - 0.12), ry: Math.PI / 2 });
+		const lens = mesh(new THREE.CircleGeometry(0.035, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4dd, emissiveIntensity: 0 }), {
+			x: gFrontX + 0.031,
+			y: gH - 0.08,
+			z: s * (halfW - 0.12),
+			ry: Math.PI / 2,
+		});
 		body.add(wl, lens);
 		(lights.work ||= []).push(lens);
 	}
-	const strobe = mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.1, 16), new THREE.MeshStandardMaterial({ color: 0xff8800, emissive: 0xff7700, emissiveIntensity: 0, transparent: true, opacity: 0.9 }), { x: gRearX + 0.05, y: gH + 0.07, z: halfW - 0.15 });
+	const strobe = mesh(
+		new THREE.CylinderGeometry(0.045, 0.05, 0.1, 16),
+		new THREE.MeshStandardMaterial({ color: 0xff8800, emissive: 0xff7700, emissiveIntensity: 0, transparent: true, opacity: 0.9 }),
+		{ x: gRearX + 0.05, y: gH + 0.07, z: halfW - 0.15 },
+	);
 	body.add(strobe);
 	lights.strobe = strobe;
 	body.add(mesh(new THREE.BoxGeometry(0.02, 0.1, 0.16), mat(0x88aacc, 0.05, 0.9), { x: gFrontX + 0.02, y: gH - 0.2, z: -(halfW + 0.05) }));
-	const blueSpot = mesh(new THREE.CircleGeometry(0.35, 24), new THREE.MeshBasicMaterial({ color: 0x2a6cff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }), { x: rearX - 3.2, y: 0.012, rx: -Math.PI / 2 });
+	const blueSpot = mesh(new THREE.CircleGeometry(0.35, 24), new THREE.MeshBasicMaterial({ color: 0x2a6cff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }), {
+		x: rearX - 3.2,
+		y: 0.012,
+		rx: -Math.PI / 2,
+	});
 	body.add(blueSpot);
 	lights.blueSpot = blueSpot;
 	// Backup alarm box.
 	body.add(mesh(new THREE.BoxGeometry(0.06, 0.08, 0.1), black, { x: rearX + 0.02, y: 0.3, z: 0.25 }));
 	if (label) {
 		const lt = signTexture([label], { w: 256, h: 96, bg: '#111', fg: '#fff', border: '#111' });
-		for (const s of [-1, 1]) body.add(mesh(new THREE.PlaneGeometry(0.4, 0.15), new THREE.MeshStandardMaterial({ map: lt }), { x: rearX + 0.35, y: 0.8, z: s * (halfW + 0.021), ry: s > 0 ? 0 : Math.PI }));
+		for (const s of [-1, 1])
+			body.add(mesh(new THREE.PlaneGeometry(0.4, 0.15), new THREE.MeshStandardMaterial({ map: lt }), { x: rearX + 0.35, y: 0.8, z: s * (halfW + 0.021), ry: s > 0 ? 0 : Math.PI }));
 	}
 
 	// --- LPG cylinder on its swing-down bracket (hidden when removed).
@@ -243,7 +305,15 @@ export function buildForklift(spec, { autonomous = false, label = '', lib = null
 	body.add(lpg);
 	const bracket = mesh(new THREE.BoxGeometry(0.5, 0.04, 0.6), darkSteel, { x: rearX + 0.32, y: 1.24 });
 	body.add(bracket);
-	const hose = tube([[rearX + 0.32, 1.42, 0.45], [rearX + 0.5, 1.3, 0.5], [rearX + 0.7, 1.05, 0.45]], 0.012, black);
+	const hose = tube(
+		[
+			[rearX + 0.32, 1.42, 0.45],
+			[rearX + 0.5, 1.3, 0.5],
+			[rearX + 0.7, 1.05, 0.45],
+		],
+		0.012,
+		black,
+	);
 	hose.name = 'fuelHose';
 	body.add(hose);
 
@@ -424,7 +494,7 @@ export function poseForklift(parts, t, time) {
 		v.steer.rotation.y = w.steer;
 		v.spin.rotation.z = -w.rotation;
 	});
-	parts.wheel.rotation.y = (-t.steerDeg * Math.PI) / 180 * 5.5;
+	parts.wheel.rotation.y = ((-t.steerDeg * Math.PI) / 180) * 5.5;
 	const c = t.controls || {};
 	parts.levers.lift.rotation.z = -(c.lift || 0) * 0.35;
 	parts.levers.tilt.rotation.z = -(c.tilt || 0) * 0.35;

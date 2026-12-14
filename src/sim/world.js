@@ -166,10 +166,7 @@ export class Sim {
 		);
 		const g = groups(GROUP.PALLET, GROUP.STATIC | GROUP.TRAILER | GROUP.PALLET | GROUP.TRUCK);
 		const mk = (hx, hy, hz, x, y, z, mass, friction = 0.55) =>
-			this.world.createCollider(
-				R.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z).setMass(mass).setFriction(friction).setCollisionGroups(g),
-				body,
-			);
+			this.world.createCollider(R.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z).setMass(mass).setFriction(friction).setCollisionGroups(g), body);
 		const deck = P.deckThickness;
 		const stringerH = P.height - 2 * deck;
 		const top = mk(P.length / 2, deck / 2, P.width / 2, 0, P.height - deck / 2, 0, P.massKg * 0.45);
@@ -341,10 +338,16 @@ export class Sim {
 				for (const ip of inspecting ? INSPECTION_POINTS : []) {
 					const w = t.toWorld(ip.at);
 					if (near(w.x, w.z, 1.25) && !this.tasks.inspected.has(ip.id)) {
-						add(`inspect:${ip.id}`, `Inspect: ${ip.label}`, w, () => {
-							this.tasks.markInspected(ip.id);
-							return { ok: true, message: `Checked: ${ip.label}. OK.` };
-						}, 'inspect');
+						add(
+							`inspect:${ip.id}`,
+							`Inspect: ${ip.label}`,
+							w,
+							() => {
+								this.tasks.markInspected(ip.id);
+								return { ok: true, message: `Checked: ${ip.label}. OK.` };
+							},
+							'inspect',
+						);
 					}
 				}
 			}
@@ -621,7 +624,15 @@ export class Sim {
 						return { id: p.id, position: [t.x, t.y, t.z], rotation: [q.x, q.y, q.z, q.w], load: p.load, massKg: p.massKg, sleeping: p.body.isSleeping() };
 					})
 				: undefined,
-			docks: [...this.docks.values()].map((d) => ({ id: d.id, doorOpen: d.doorOpen, doorTravel: d.doorTravel, restraint: d.restraint, leveler: d.leveler, hasTrailer: d.hasTrailer, lights: { inside: d.restraint ? 'green' : 'red', outside: d.restraint ? 'red' : 'green' } })),
+			docks: [...this.docks.values()].map((d) => ({
+				id: d.id,
+				doorOpen: d.doorOpen,
+				doorTravel: d.doorTravel,
+				restraint: d.restraint,
+				leveler: d.leveler,
+				hasTrailer: d.hasTrailer,
+				lights: { inside: d.restraint ? 'green' : 'red', outside: d.restraint ? 'red' : 'green' },
+			})),
 			trailers: [...this.trailers.values()].map((t) => ({ id: t.def.id, dock: t.def.dock, creep: t.creep, rearZ: t.rearZ(), frontZ: t.frontZ() })),
 			lpg: this.lpg.snapshot(),
 			safety: this.safety.snapshot(),

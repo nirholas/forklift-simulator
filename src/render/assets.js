@@ -9,7 +9,25 @@ const BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.me
 // Hosted copy of public/ (CORS open), for apps that embed the npm package without copying the assets.
 export const HOSTED_ASSETS = 'https://forklift-simulator.pages.dev/';
 
-export const PROPS = ['small_lpg_tank', 'Barrel_01', 'wooden_crate_01', 'cardboard_box_01', 'rollershutter_door', 'mounted_fluorescent_lights', 'metal_office_desk', 'WetFloorSign_01', 'hand_truck', 'metal_trash_can', 'CoffeeCart_01', 'steel_frame_shelves_01', 'concrete_road_barrier', 'industrial_storage_cart', 'security_camera_01', 'wall_clock', 'metal_stool_01'];
+export const PROPS = [
+	'small_lpg_tank',
+	'Barrel_01',
+	'wooden_crate_01',
+	'cardboard_box_01',
+	'rollershutter_door',
+	'mounted_fluorescent_lights',
+	'metal_office_desk',
+	'WetFloorSign_01',
+	'hand_truck',
+	'metal_trash_can',
+	'CoffeeCart_01',
+	'steel_frame_shelves_01',
+	'concrete_road_barrier',
+	'industrial_storage_cart',
+	'security_camera_01',
+	'wall_clock',
+	'metal_stool_01',
+];
 
 export class AssetLibrary {
 	constructor(renderer, onProgress = () => {}, base = BASE) {
@@ -26,15 +44,14 @@ export class AssetLibrary {
 	}
 
 	async loadAll() {
-		const jobs = [this._env(), ...['concrete_floor_worn_001', 'corrugated_iron_02', 'asphalt_02', 'metal_plate'].map((id) => this._pbr(id)), ...PROPS.map((id) => this._model(id, `models/polyhaven/${id}/model.glb`)), this._forkliftIndex()];
+		const jobs = [
+			this._env(),
+			...['concrete_floor_worn_001', 'corrugated_iron_02', 'asphalt_02', 'metal_plate'].map((id) => this._pbr(id)),
+			...PROPS.map((id) => this._model(id, `models/polyhaven/${id}/model.glb`)),
+			this._forkliftIndex(),
+		];
 		let done = 0;
-		await Promise.all(
-			jobs.map((p) =>
-				p
-					.catch((err) => console.warn('asset missing', err && err.message))
-					.finally(() => this.onProgress(++done / jobs.length)),
-			),
-		);
+		await Promise.all(jobs.map((p) => p.catch((err) => console.warn('asset missing', err && err.message)).finally(() => this.onProgress(++done / jobs.length))));
 		return this;
 	}
 

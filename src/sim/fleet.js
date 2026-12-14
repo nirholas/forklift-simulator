@@ -156,7 +156,10 @@ export class Fleet {
 		const cells = [];
 		for (let c = idx(gi, gj); c !== -1; c = came[c]) cells.push(c);
 		cells.reverse();
-		const pts = this._smooth(cells.map((c) => this.centre(c % nx, (c / nx) | 0)), occ);
+		const pts = this._smooth(
+			cells.map((c) => this.centre(c % nx, (c / nx) | 0)),
+			occ,
+		);
 		pts[0] = [from[0], from[1]];
 		pts[pts.length - 1] = [to[0], to[1]];
 		this._reserve(cells, botId, startT);
@@ -330,11 +333,8 @@ export class Fleet {
 			const p = bot.truck.body.translation();
 			const e = { x: -Math.cos(job.dropYaw), z: Math.sin(job.dropYaw) };
 			const pre = [job.drop[0] + e.x * (PALLET.length / 2 + 0.47 + 1.6 + 5.5), job.drop[1] + e.z * (PALLET.length / 2 + 0.47 + 1.6 + 5.5)];
-			const path = this.plan([p.x, p.z], pre, bot.id, { ignore: new Set([job.pallet]) }) || [
-				[p.x, p.z],
-				pre,
-			];
-			bot.pilot.turnTo(Math.atan2(-((path[Math.min(3, path.length - 1)][1]) - p.z), path[Math.min(3, path.length - 1)][0] - p.x));
+			const path = this.plan([p.x, p.z], pre, bot.id, { ignore: new Set([job.pallet]) }) || [[p.x, p.z], pre];
+			bot.pilot.turnTo(Math.atan2(-(path[Math.min(3, path.length - 1)][1] - p.z), path[Math.min(3, path.length - 1)][0] - p.x));
 			bot.pilot.placeAt(job.drop[0], job.drop[1], job.dropYaw, { path, lock: this.lockFor(job.to || `drop:${job.id}`, bot.id) });
 			bot.pilot.call(() => {
 				bot.phase = 'done';

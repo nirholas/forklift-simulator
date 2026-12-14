@@ -6,5 +6,20 @@
   "author": { "name": "nirholas", "url": "https://github.com/nirholas" },
   "homepage": "https://forklift-simulator.pages.dev/",
   "repository": "https://github.com/nirholas/forklift-simulator",
-  "keywords": ["mcp","model-context-protocol","forklift","forklift-simulator","warehouse","simulation","robotics","multi-agent","swarm","post-quantum","ml-dsa","osha","ai-agents","nirholas"]
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "forklift",
+    "forklift-simulator",
+    "warehouse",
+    "simulation",
+    "robotics",
+    "multi-agent",
+    "swarm",
+    "post-quantum",
+    "ml-dsa",
+    "osha",
+    "ai-agents",
+    "nirholas"
+  ]
 }

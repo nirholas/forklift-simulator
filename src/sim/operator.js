@@ -29,13 +29,8 @@ export class Operator {
 		this.walkPhase = 0;
 		this.speed = 0;
 
-		this.body = sim.world.createRigidBody(
-			R.RigidBodyDesc.kinematicPositionBased().setTranslation(this.position.x, this.position.y + HALF + RADIUS, this.position.z),
-		);
-		this.collider = sim.world.createCollider(
-			R.ColliderDesc.capsule(HALF, RADIUS).setCollisionGroups(groups(GROUP.PLAYER, GROUP.STATIC | GROUP.TRAILER)),
-			this.body,
-		);
+		this.body = sim.world.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(this.position.x, this.position.y + HALF + RADIUS, this.position.z));
+		this.collider = sim.world.createCollider(R.ColliderDesc.capsule(HALF, RADIUS).setCollisionGroups(groups(GROUP.PLAYER, GROUP.STATIC | GROUP.TRAILER)), this.body);
 		sim.tagCollider(this.collider, 'player');
 		this.cc = sim.world.createCharacterController(0.02);
 		this.cc.enableAutostep(0.32, 0.2, false);

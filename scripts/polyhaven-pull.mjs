@@ -10,7 +10,25 @@ const TEXTURES = [
 	['asphalt_02', '1k'],
 	['metal_plate', '1k'],
 ];
-const MODELS = ['small_lpg_tank', 'Barrel_01', 'wooden_crate_01', 'cardboard_box_01', 'rollershutter_door', 'mounted_fluorescent_lights', 'metal_office_desk', 'WetFloorSign_01', 'hand_truck', 'metal_trash_can', 'CoffeeCart_01', 'steel_frame_shelves_01', 'concrete_road_barrier', 'industrial_storage_cart', 'security_camera_01', 'wall_clock', 'metal_stool_01'];
+const MODELS = [
+	'small_lpg_tank',
+	'Barrel_01',
+	'wooden_crate_01',
+	'cardboard_box_01',
+	'rollershutter_door',
+	'mounted_fluorescent_lights',
+	'metal_office_desk',
+	'WetFloorSign_01',
+	'hand_truck',
+	'metal_trash_can',
+	'CoffeeCart_01',
+	'steel_frame_shelves_01',
+	'concrete_road_barrier',
+	'industrial_storage_cart',
+	'security_camera_01',
+	'wall_clock',
+	'metal_stool_01',
+];
 
 const api = async (id) => (await fetch(`https://api.polyhaven.com/files/${id}`, { headers: { 'User-Agent': 'forklift-simulator' } })).json();
 const info = async (id) => (await fetch(`https://api.polyhaven.com/info/${id}`, { headers: { 'User-Agent': 'forklift-simulator' } })).json();
@@ -52,7 +70,9 @@ for (const id of MODELS) {
 	await save(g.url, `${tmp}/${id}.gltf`);
 	for (const [p, inc] of Object.entries(g.include)) await save(inc.url, `${tmp}/${p}`);
 	mkdirSync(out, { recursive: true });
-	execFileSync('npx', ['gltf-transform', 'optimize', `${tmp}/${id}.gltf`, `${out}/model.glb`, '--compress', 'meshopt', '--texture-compress', 'webp', '--texture-size', '1024', '--simplify', 'false'], { stdio: 'pipe' });
+	execFileSync('npx', ['gltf-transform', 'optimize', `${tmp}/${id}.gltf`, `${out}/model.glb`, '--compress', 'meshopt', '--texture-compress', 'webp', '--texture-size', '1024', '--simplify', 'false'], {
+		stdio: 'pipe',
+	});
 	writeFileSync(`${out}/meta.json`, JSON.stringify(await meta(id, 'prop'), null, 2));
 	console.log('model', id);
 }

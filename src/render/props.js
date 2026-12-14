@@ -31,9 +31,7 @@ export class PalletsView {
 		scene.add(this.palletMesh);
 
 		// Load meshes per type, unit height (scaled per instance).
-		const drums = mergeGeometries(
-			[-1, 1].flatMap((sx) => [-1, 1].map((sz) => new THREE.CylinderGeometry(0.28, 0.28, 1, 20).translate(sx * 0.3, 0.5, sz * 0.25))),
-		);
+		const drums = mergeGeometries([-1, 1].flatMap((sx) => [-1, 1].map((sz) => new THREE.CylinderGeometry(0.28, 0.28, 1, 20).translate(sx * 0.3, 0.5, sz * 0.25))));
 		const bags = new THREE.BoxGeometry(P.length * 0.95, 1, P.width * 0.95, 4, 3, 4).translate(0, 0.5, 0);
 		{
 			// Puff the bag sides a little.
@@ -244,6 +242,8 @@ function blockStack(P) {
 	const L = P.length * 0.95;
 	const W = P.width * 0.95;
 	const g = [];
-	for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) for (let z = 0; z < 3; z++) g.push(new THREE.BoxGeometry(L / 4 - 0.01, 0.25 - 0.004, W / 3 - 0.01).translate(-L / 2 + (x + 0.5) * (L / 4), (y + 0.5) * 0.25, -W / 2 + (z + 0.5) * (W / 3)));
+	for (let y = 0; y < 4; y++)
+		for (let x = 0; x < 4; x++)
+			for (let z = 0; z < 3; z++) g.push(new THREE.BoxGeometry(L / 4 - 0.01, 0.25 - 0.004, W / 3 - 0.01).translate(-L / 2 + (x + 0.5) * (L / 4), (y + 0.5) * 0.25, -W / 2 + (z + 0.5) * (W / 3)));
 	return mergeGeometries(g);
 }

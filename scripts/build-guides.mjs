@@ -83,7 +83,17 @@ for (const g of guides) {
 	const jsonld = {
 		'@context': 'https://schema.org',
 		'@graph': [
-			{ '@type': 'Article', headline: g.title, description: g.description, url, dateModified: today, author: { '@type': 'Person', name: 'nirholas', url: 'https://github.com/nirholas' }, publisher: { '@type': 'Organization', name: 'Forklift Simulator', url: `${SITE}/` }, image: `${SITE}/og.jpg`, mainEntityOfPage: url },
+			{
+				'@type': 'Article',
+				headline: g.title,
+				description: g.description,
+				url,
+				dateModified: today,
+				author: { '@type': 'Person', name: 'nirholas', url: 'https://github.com/nirholas' },
+				publisher: { '@type': 'Organization', name: 'Forklift Simulator', url: `${SITE}/` },
+				image: `${SITE}/og.jpg`,
+				mainEntityOfPage: url,
+			},
 			breadcrumb([
 				['Forklift Simulator', `${SITE}/`],
 				['Guides', `${SITE}/guides/`],
@@ -107,7 +117,16 @@ writeFileSync(
 		description: 'Sourced how-to guides for forklift operators: driving and controls, the pre-shift inspection, changing the propane tank, the stability triangle and loading trailers.',
 		canonical: `${SITE}/guides/`,
 		bodyHtml: indexBody,
-		jsonld: { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', name: 'Forklift guides', url: `${SITE}/guides/` }, breadcrumb([['Forklift Simulator', `${SITE}/`], ['Guides', `${SITE}/guides/`]])] },
+		jsonld: {
+			'@context': 'https://schema.org',
+			'@graph': [
+				{ '@type': 'CollectionPage', name: 'Forklift guides', url: `${SITE}/guides/` },
+				breadcrumb([
+					['Forklift Simulator', `${SITE}/`],
+					['Guides', `${SITE}/guides/`],
+				]),
+			],
+		},
 	}),
 );
 
@@ -119,5 +138,11 @@ writeFileSync(
 );
 
 // llms-full.txt: every guide as Markdown, for AI search.
-writeFileSync('public/llms-full.txt', `# Forklift Simulator: full guides\n\n> ${readFileSync('llms.txt', 'utf8').split('\n').find((l) => l.startsWith('> ')).slice(2)}\n\n${guides.map((g) => `${g.body}\n\nSource: ${SITE}/guides/${g.slug}/`).join('\n\n---\n\n')}\n`);
+writeFileSync(
+	'public/llms-full.txt',
+	`# Forklift Simulator: full guides\n\n> ${readFileSync('llms.txt', 'utf8')
+		.split('\n')
+		.find((l) => l.startsWith('> '))
+		.slice(2)}\n\n${guides.map((g) => `${g.body}\n\nSource: ${SITE}/guides/${g.slug}/`).join('\n\n---\n\n')}\n`,
+);
 console.log(`guides: ${guides.length}, sitemap urls: ${urls.length}`);

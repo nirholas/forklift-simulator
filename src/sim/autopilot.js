@@ -6,7 +6,6 @@
 import { PALLET } from './specs.js';
 import { clamp, wrapAngle } from './math.js';
 
-
 const CRUISE = 1.7; // m/s, ~6 km/h: under the 8 km/h building limit
 const SLOW = 0.45;
 

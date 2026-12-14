@@ -1,146 +1,324 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-	<title>Forklift Simulator – Free Realistic 3D Forklift Game Online (Warehouse &amp; Truck Loading)</title>
-	<meta name="description" content="Play Forklift Simulator free in your browser: a realistic 3D forklift driving game. Walk the warehouse, do the pre-shift inspection, change the propane tank, pick pallets, stack racks and load semi trailers, scored against OSHA forklift rules. No download.">
-	<meta name="keywords" content="forklift simulator, forklift game, forklift simulator online, forklift driving game, 3d forklift game, warehouse simulator, forklift training simulator, free forklift game, forklift games online, propane forklift, pallet game, truck loading game">
-	<link rel="canonical" href="https://forklift-simulator.pages.dev/">
-	<meta name="theme-color" content="#f2b705">
-	<meta name="robots" content="index, follow, max-image-preview:large">
-	<meta property="og:type" content="website">
-	<meta property="og:site_name" content="Forklift Simulator">
-	<meta property="og:title" content="Forklift Simulator – Free Realistic 3D Forklift Game">
-	<meta property="og:description" content="Drive a realistic LPG forklift in a full warehouse: inspection, propane tank change, pallets, racking and semi-trailer loading. Free in your browser.">
-	<meta property="og:url" content="https://forklift-simulator.pages.dev/">
-	<meta property="og:image" content="https://forklift-simulator.pages.dev/og.jpg">
-	<meta name="twitter:card" content="summary_large_image">
-	<meta name="twitter:title" content="Forklift Simulator – Free Realistic 3D Forklift Game">
-	<meta name="twitter:description" content="Realistic forklift driving game in the browser. Warehouse, propane tank change, pallets, trailers, OSHA scoring.">
-	<meta name="twitter:image" content="https://forklift-simulator.pages.dev/og.jpg">
-	<link rel="icon" href="./favicon.svg" type="image/svg+xml">
-	<link rel="manifest" href="./manifest.webmanifest">
-	<link rel="alternate" type="text/plain" title="llms.txt" href="./llms.txt">
-	<script type="application/ld+json">
-	{
-		"@context": "https://schema.org",
-		"@graph": [
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>Forklift Simulator – Free Realistic 3D Forklift Game Online (Warehouse &amp; Truck Loading)</title>
+		<meta
+			name="description"
+			content="Play Forklift Simulator free in your browser: a realistic 3D forklift driving game. Walk the warehouse, do the pre-shift inspection, change the propane tank, pick pallets, stack racks and load semi trailers, scored against OSHA forklift rules. No download."
+		/>
+		<meta
+			name="keywords"
+			content="forklift simulator, forklift game, forklift simulator online, forklift driving game, 3d forklift game, warehouse simulator, forklift training simulator, free forklift game, forklift games online, propane forklift, pallet game, truck loading game"
+		/>
+		<link rel="canonical" href="https://forklift-simulator.pages.dev/" />
+		<meta name="theme-color" content="#f2b705" />
+		<meta name="robots" content="index, follow, max-image-preview:large" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Forklift Simulator" />
+		<meta property="og:title" content="Forklift Simulator – Free Realistic 3D Forklift Game" />
+		<meta property="og:description" content="Drive a realistic LPG forklift in a full warehouse: inspection, propane tank change, pallets, racking and semi-trailer loading. Free in your browser." />
+		<meta property="og:url" content="https://forklift-simulator.pages.dev/" />
+		<meta property="og:image" content="https://forklift-simulator.pages.dev/og.jpg" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content="Forklift Simulator – Free Realistic 3D Forklift Game" />
+		<meta name="twitter:description" content="Realistic forklift driving game in the browser. Warehouse, propane tank change, pallets, trailers, OSHA scoring." />
+		<meta name="twitter:image" content="https://forklift-simulator.pages.dev/og.jpg" />
+		<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+		<link rel="manifest" href="./manifest.webmanifest" />
+		<link rel="alternate" type="text/plain" title="llms.txt" href="./llms.txt" />
+		<script type="application/ld+json">
 			{
-				"@type": ["VideoGame", "WebApplication"],
-				"@id": "https://forklift-simulator.pages.dev/#game",
-				"name": "Forklift Simulator",
-				"alternateName": ["Forklift Simulator 3D", "Forklift Game Online"],
-				"url": "https://forklift-simulator.pages.dev/",
-				"description": "A realistic 3D forklift simulator that runs in the browser. Walk a full warehouse, inspect and fuel an LPG counterbalance forklift, handle pallets and racking, and load semi trailers at the dock, scored against OSHA 29 CFR 1910.178.",
-				"genre": ["Simulation", "Driving", "Educational"],
-				"gamePlatform": ["Web browser", "PC", "Mac", "Linux", "Android", "iOS"],
-				"applicationCategory": "GameApplication",
-				"operatingSystem": "Any (WebGL)",
-				"playMode": "SinglePlayer",
-				"inLanguage": "en",
-				"isAccessibleForFree": true,
-				"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-				"author": { "@type": "Person", "name": "nirholas", "url": "https://github.com/nirholas" },
-				"codeRepository": "https://github.com/nirholas/forklift-simulator",
-				"keywords": "forklift simulator, forklift game, warehouse simulator, forklift training, pallet, propane, trailer loading"
-			},
-			{
-				"@type": "FAQPage",
-				"mainEntity": [
-					{ "@type": "Question", "name": "Is Forklift Simulator free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It runs free in any modern browser with WebGL, on desktop or mobile, with no download or account." } },
-					{ "@type": "Question", "name": "How realistic is the forklift?", "acceptedAnswer": { "@type": "Answer", "text": "The truck uses published numbers for a 5,000 lb LPG pneumatic counterbalance forklift: 65 in wheelbase, 7,840 lb weight, 6° forward tilt, 0.6 m/s lift speed, 11 mph top speed, rear-wheel steering, a triplex mast with free lift and a data-plate capacity derate. Loads move the real centre of gravity, so the truck can tip." } },
-					{ "@type": "Question", "name": "Can I change the propane tank?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Put on gloves and eye protection, close the cylinder valve, let the engine run until it stalls, disconnect the coupler, release the strap, swap the cylinder at the propane cage, seat the locating pin, reconnect hand-tight, open the valve slowly and leak-check." } },
-					{ "@type": "Question", "name": "Does it follow OSHA forklift rules?", "acceptedAnswer": { "@type": "Answer", "text": "Your shift is scored the way a 29 CFR 1910.178(l) practical evaluation would note it: seatbelt, horn at intersections, raised-load travel, speeding, overloads, leaving the truck unattended, trailer restraint and leveler use, and more. It is a training aid, not a substitute for certified operator training." } },
-					{ "@type": "Question", "name": "Can AI agents play it?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The same physics runs headless behind an MCP server, so Claude and other AI agents can drive trucks, run autonomous fleets and verify runs. In the browser the game also exposes WebMCP tools." } }
+				"@context": "https://schema.org",
+				"@graph": [
+					{
+						"@type": ["VideoGame", "WebApplication"],
+						"@id": "https://forklift-simulator.pages.dev/#game",
+						"name": "Forklift Simulator",
+						"alternateName": ["Forklift Simulator 3D", "Forklift Game Online"],
+						"url": "https://forklift-simulator.pages.dev/",
+						"description": "A realistic 3D forklift simulator that runs in the browser. Walk a full warehouse, inspect and fuel an LPG counterbalance forklift, handle pallets and racking, and load semi trailers at the dock, scored against OSHA 29 CFR 1910.178.",
+						"genre": ["Simulation", "Driving", "Educational"],
+						"gamePlatform": ["Web browser", "PC", "Mac", "Linux", "Android", "iOS"],
+						"applicationCategory": "GameApplication",
+						"operatingSystem": "Any (WebGL)",
+						"playMode": "SinglePlayer",
+						"inLanguage": "en",
+						"isAccessibleForFree": true,
+						"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+						"author": { "@type": "Person", "name": "nirholas", "url": "https://github.com/nirholas" },
+						"codeRepository": "https://github.com/nirholas/forklift-simulator",
+						"keywords": "forklift simulator, forklift game, warehouse simulator, forklift training, pallet, propane, trailer loading"
+					},
+					{
+						"@type": "FAQPage",
+						"mainEntity": [
+							{
+								"@type": "Question",
+								"name": "Is Forklift Simulator free?",
+								"acceptedAnswer": { "@type": "Answer", "text": "Yes. It runs free in any modern browser with WebGL, on desktop or mobile, with no download or account." }
+							},
+							{
+								"@type": "Question",
+								"name": "How realistic is the forklift?",
+								"acceptedAnswer": {
+									"@type": "Answer",
+									"text": "The truck uses published numbers for a 5,000 lb LPG pneumatic counterbalance forklift: 65 in wheelbase, 7,840 lb weight, 6° forward tilt, 0.6 m/s lift speed, 11 mph top speed, rear-wheel steering, a triplex mast with free lift and a data-plate capacity derate. Loads move the real centre of gravity, so the truck can tip."
+								}
+							},
+							{
+								"@type": "Question",
+								"name": "Can I change the propane tank?",
+								"acceptedAnswer": {
+									"@type": "Answer",
+									"text": "Yes. Put on gloves and eye protection, close the cylinder valve, let the engine run until it stalls, disconnect the coupler, release the strap, swap the cylinder at the propane cage, seat the locating pin, reconnect hand-tight, open the valve slowly and leak-check."
+								}
+							},
+							{
+								"@type": "Question",
+								"name": "Does it follow OSHA forklift rules?",
+								"acceptedAnswer": {
+									"@type": "Answer",
+									"text": "Your shift is scored the way a 29 CFR 1910.178(l) practical evaluation would note it: seatbelt, horn at intersections, raised-load travel, speeding, overloads, leaving the truck unattended, trailer restraint and leveler use, and more. It is a training aid, not a substitute for certified operator training."
+								}
+							},
+							{
+								"@type": "Question",
+								"name": "Can AI agents play it?",
+								"acceptedAnswer": {
+									"@type": "Answer",
+									"text": "Yes. The same physics runs headless behind an MCP server, so Claude and other AI agents can drive trucks, run autonomous fleets and verify runs. In the browser the game also exposes WebMCP tools."
+								}
+							}
+						]
+					}
 				]
 			}
-		]
-	}
-	</script>
-	<style>
-		html, body { margin: 0; background: #0d1014; color: #e5e7eb; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-		#game { position: relative; width: 100%; height: 100vh; height: 100dvh; }
-		#loading { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; color: #9aa4b2; }
-		body.embedded .seo { display: none; }
-		.seo { max-width: 860px; margin: 0 auto; padding: 48px 20px 80px; line-height: 1.65; }
-		.seo h1 { font-size: 34px; margin: 0 0 12px; color: #fff; }
-		.seo h2 { margin-top: 40px; color: #f2b705; }
-		.seo a { color: #7cc4ff; }
-		.seo table { border-collapse: collapse; width: 100%; }
-		.seo td, .seo th { border-bottom: 1px solid #222c37; padding: 6px 8px; text-align: left; }
-		.seo kbd { background: #1b232c; border: 1px solid #334; border-radius: 4px; padding: 0 5px; }
-		.scroll-hint { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 11px; color: #6b7684; pointer-events: none; }
-	</style>
-</head>
-<body>
-	<main>
-		<section id="game" aria-label="Forklift Simulator game">
-			<div id="loading">Loading the warehouse…</div>
-			<noscript><p style="padding:2em">Forklift Simulator needs JavaScript and WebGL. Read about the game below.</p></noscript>
-		</section>
+		</script>
+		<style>
+			html,
+			body {
+				margin: 0;
+				background: #0d1014;
+				color: #e5e7eb;
+				font-family:
+					system-ui,
+					-apple-system,
+					'Segoe UI',
+					Roboto,
+					sans-serif;
+			}
+			#game {
+				position: relative;
+				width: 100%;
+				height: 100vh;
+				height: 100dvh;
+			}
+			#loading {
+				position: absolute;
+				inset: 0;
+				display: grid;
+				place-items: center;
+				font-size: 18px;
+				color: #9aa4b2;
+			}
+			body.embedded .seo {
+				display: none;
+			}
+			.seo {
+				max-width: 860px;
+				margin: 0 auto;
+				padding: 48px 20px 80px;
+				line-height: 1.65;
+			}
+			.seo h1 {
+				font-size: 34px;
+				margin: 0 0 12px;
+				color: #fff;
+			}
+			.seo h2 {
+				margin-top: 40px;
+				color: #f2b705;
+			}
+			.seo a {
+				color: #7cc4ff;
+			}
+			.seo table {
+				border-collapse: collapse;
+				width: 100%;
+			}
+			.seo td,
+			.seo th {
+				border-bottom: 1px solid #222c37;
+				padding: 6px 8px;
+				text-align: left;
+			}
+			.seo kbd {
+				background: #1b232c;
+				border: 1px solid #334;
+				border-radius: 4px;
+				padding: 0 5px;
+			}
+			.scroll-hint {
+				position: absolute;
+				bottom: 4px;
+				left: 50%;
+				transform: translateX(-50%);
+				font-size: 11px;
+				color: #6b7684;
+				pointer-events: none;
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<section id="game" aria-label="Forklift Simulator game">
+				<div id="loading">Loading the warehouse…</div>
+				<noscript><p style="padding: 2em">Forklift Simulator needs JavaScript and WebGL. Read about the game below.</p></noscript>
+			</section>
 
-		<article class="seo">
-			<h1>Forklift Simulator: a realistic 3D forklift game in your browser</h1>
-			<p><strong>Forklift Simulator</strong> is a free, open-source forklift driving game built to feel like the real job. You clock in on foot, gear up, walk around the truck for the pre-shift inspection, climb on with three points of contact, buckle up, start the LPG engine and get to work: unloading an inbound semi trailer, putting pallets away in the racking and loading the outbound trailer. A safety evaluator watches the whole shift.</p>
+			<article class="seo">
+				<h1>Forklift Simulator: a realistic 3D forklift game in your browser</h1>
+				<p>
+					<strong>Forklift Simulator</strong> is a free, open-source forklift driving game built to feel like the real job. You clock in on foot, gear up, walk around the truck for the pre-shift
+					inspection, climb on with three points of contact, buckle up, start the LPG engine and get to work: unloading an inbound semi trailer, putting pallets away in the racking and loading the
+					outbound trailer. A safety evaluator watches the whole shift.
+				</p>
 
-			<h2>What makes it realistic</h2>
-			<ul>
-				<li><strong>A real forklift, by the numbers.</strong> A 5,000 lb (2.5 t) LPG pneumatic counterbalance truck from published spec-sheet values: 65 in wheelbase, 7,840 lb service weight, rear-wheel steering with the tail swinging out, torque-converter creep, an inching pedal, a 189 in triplex mast with free lift, 6° tilt, side shift and a capacity plate that derates with height and load centre.</li>
-				<li><strong>Physics, not animation.</strong> The forks, mast and carriage are part of the truck's rigid body, so a heavy load carried high really moves the centre of gravity. Brake hard with a raised load or turn sharply empty and the stability triangle tells you, and the truck can tip.</li>
-				<li><strong>The whole building.</strong> Walk anywhere: racking aisles, staging lanes, dock doors with roll-up doors, trailer restraints and dock levelers, the shipping office, the PPE station and the outdoor propane cage. Switch between cab, chase, fork-camera, orbit, first-person and third-person views.</li>
-				<li><strong>Every operator task.</strong> Pre-shift inspection, the complete propane cylinder change, picking and placing pallets, stacking racks, working inside 53 ft trailers, and parking and shutdown.</li>
-				<li><strong>OSHA-style scoring.</strong> Seatbelt use, the horn at intersections, raised-load travel, speeding, overloads, leaving the truck running, entering an unrestrained trailer and more, each tied to 29 CFR 1910.178 or ANSI B56.1.</li>
-			</ul>
+				<h2>What makes it realistic</h2>
+				<ul>
+					<li>
+						<strong>A real forklift, by the numbers.</strong> A 5,000 lb (2.5 t) LPG pneumatic counterbalance truck from published spec-sheet values: 65 in wheelbase, 7,840 lb service weight,
+						rear-wheel steering with the tail swinging out, torque-converter creep, an inching pedal, a 189 in triplex mast with free lift, 6° tilt, side shift and a capacity plate that derates with
+						height and load centre.
+					</li>
+					<li>
+						<strong>Physics, not animation.</strong> The forks, mast and carriage are part of the truck's rigid body, so a heavy load carried high really moves the centre of gravity. Brake hard with a
+						raised load or turn sharply empty and the stability triangle tells you, and the truck can tip.
+					</li>
+					<li>
+						<strong>The whole building.</strong> Walk anywhere: racking aisles, staging lanes, dock doors with roll-up doors, trailer restraints and dock levelers, the shipping office, the PPE station
+						and the outdoor propane cage. Switch between cab, chase, fork-camera, orbit, first-person and third-person views.
+					</li>
+					<li>
+						<strong>Every operator task.</strong> Pre-shift inspection, the complete propane cylinder change, picking and placing pallets, stacking racks, working inside 53 ft trailers, and parking
+						and shutdown.
+					</li>
+					<li>
+						<strong>OSHA-style scoring.</strong> Seatbelt use, the horn at intersections, raised-load travel, speeding, overloads, leaving the truck running, entering an unrestrained trailer and more,
+						each tied to 29 CFR 1910.178 or ANSI B56.1.
+					</li>
+				</ul>
 
-			<h2>Forklift controls</h2>
-			<table>
-				<tr><th>Action</th><th>Keyboard</th><th>Gamepad</th></tr>
-				<tr><td>Accelerator / brake</td><td><kbd>W</kbd> / <kbd>S</kbd></td><td>RT / LT</td></tr>
-				<tr><td>Steer (rear wheels)</td><td><kbd>A</kbd> <kbd>D</kbd></td><td>Left stick</td></tr>
-				<tr><td>Inching pedal</td><td><kbd>Q</kbd></td><td>LB</td></tr>
-				<tr><td>Direction lever F / N / R</td><td><kbd>F</kbd> <kbd>N</kbd> <kbd>R</kbd></td><td>D-pad</td></tr>
-				<tr><td>Lift / lower</td><td><kbd>I</kbd> / <kbd>K</kbd></td><td>Right stick up/down</td></tr>
-				<tr><td>Tilt back / forward</td><td><kbd>J</kbd> / <kbd>L</kbd></td><td>Right stick left/right</td></tr>
-				<tr><td>Side shift</td><td><kbd>U</kbd> / <kbd>O</kbd></td><td>D-pad left/right</td></tr>
-				<tr><td>Key (hold to start)</td><td><kbd>T</kbd></td><td>Start</td></tr>
-				<tr><td>Seatbelt / parking brake / horn</td><td><kbd>B</kbd> / <kbd>P</kbd> / <kbd>H</kbd></td><td>Y / B / X</td></tr>
-				<tr><td>Climb on / off, use</td><td><kbd>E</kbd></td><td>A</td></tr>
-				<tr><td>Camera</td><td><kbd>C</kbd></td><td>Back</td></tr>
-			</table>
+				<h2>Forklift controls</h2>
+				<table>
+					<tr>
+						<th>Action</th>
+						<th>Keyboard</th>
+						<th>Gamepad</th>
+					</tr>
+					<tr>
+						<td>Accelerator / brake</td>
+						<td><kbd>W</kbd> / <kbd>S</kbd></td>
+						<td>RT / LT</td>
+					</tr>
+					<tr>
+						<td>Steer (rear wheels)</td>
+						<td><kbd>A</kbd> <kbd>D</kbd></td>
+						<td>Left stick</td>
+					</tr>
+					<tr>
+						<td>Inching pedal</td>
+						<td><kbd>Q</kbd></td>
+						<td>LB</td>
+					</tr>
+					<tr>
+						<td>Direction lever F / N / R</td>
+						<td><kbd>F</kbd> <kbd>N</kbd> <kbd>R</kbd></td>
+						<td>D-pad</td>
+					</tr>
+					<tr>
+						<td>Lift / lower</td>
+						<td><kbd>I</kbd> / <kbd>K</kbd></td>
+						<td>Right stick up/down</td>
+					</tr>
+					<tr>
+						<td>Tilt back / forward</td>
+						<td><kbd>J</kbd> / <kbd>L</kbd></td>
+						<td>Right stick left/right</td>
+					</tr>
+					<tr>
+						<td>Side shift</td>
+						<td><kbd>U</kbd> / <kbd>O</kbd></td>
+						<td>D-pad left/right</td>
+					</tr>
+					<tr>
+						<td>Key (hold to start)</td>
+						<td><kbd>T</kbd></td>
+						<td>Start</td>
+					</tr>
+					<tr>
+						<td>Seatbelt / parking brake / horn</td>
+						<td><kbd>B</kbd> / <kbd>P</kbd> / <kbd>H</kbd></td>
+						<td>Y / B / X</td>
+					</tr>
+					<tr>
+						<td>Climb on / off, use</td>
+						<td><kbd>E</kbd></td>
+						<td>A</td>
+					</tr>
+					<tr>
+						<td>Camera</td>
+						<td><kbd>C</kbd></td>
+						<td>Back</td>
+					</tr>
+				</table>
 
-			<h2>How to change a forklift propane tank</h2>
-			<ol>
-				<li>Park in a ventilated area away from ignition sources; put on gloves and eye or face protection.</li>
-				<li>Close the cylinder service valve (clockwise) and let the engine run until it stalls, so the fuel line is empty. Key off.</li>
-				<li>Unscrew the quick coupler by hand, then release the bracket strap and lift the cylinder off with your knees, not your back.</li>
-				<li>Store the empty in the cage's EMPTY rack, take a full one, and set it on the bracket.</li>
-				<li>Rotate it until the locating pin drops into its hole: relief valve at 12 o’clock, so the pickup draws liquid.</li>
-				<li>Latch the strap, thread the coupler on hand-tight, open the valve slowly and check for hiss, frost or smell before starting.</li>
-			</ol>
+				<h2>How to change a forklift propane tank</h2>
+				<ol>
+					<li>Park in a ventilated area away from ignition sources; put on gloves and eye or face protection.</li>
+					<li>Close the cylinder service valve (clockwise) and let the engine run until it stalls, so the fuel line is empty. Key off.</li>
+					<li>Unscrew the quick coupler by hand, then release the bracket strap and lift the cylinder off with your knees, not your back.</li>
+					<li>Store the empty in the cage's EMPTY rack, take a full one, and set it on the bracket.</li>
+					<li>Rotate it until the locating pin drops into its hole: relief valve at 12 o’clock, so the pickup draws liquid.</li>
+					<li>Latch the strap, thread the coupler on hand-tight, open the valve slowly and check for hiss, frost or smell before starting.</li>
+				</ol>
 
-			<h2>Pre-shift forklift inspection checklist</h2>
-			<p>Visual: tires and wheels, forks (heel cracks, bent tips, locking pins), lift chains and mast, hydraulic hoses and leaks, overhead guard and load backrest, data plate, fluid levels, LPG cylinder, bracket and hose. Operational, from the seat: horn, lights, service brake, parking brake, steering lock to lock, lift, lower and tilt. OSHA 1910.178(q)(7) requires the check before each shift.</p>
+				<h2>Pre-shift forklift inspection checklist</h2>
+				<p>
+					Visual: tires and wheels, forks (heel cracks, bent tips, locking pins), lift chains and mast, hydraulic hoses and leaks, overhead guard and load backrest, data plate, fluid levels, LPG
+					cylinder, bracket and hose. Operational, from the seat: horn, lights, service brake, parking brake, steering lock to lock, lift, lower and tilt. OSHA 1910.178(q)(7) requires the check before
+					each shift.
+				</p>
 
-			<h2>For developers and AI agents</h2>
-			<p>The simulation runs identically headless in Node, so the repo includes an <strong>MCP server</strong> that lets AI agents operate forklifts, plus <strong>autonomous fleet swarms</strong> that share the aisles through task auctions and space-time path reservations. Finished shifts produce replayable run records signed with <strong>ML-DSA-65</strong>, a post-quantum signature (NIST FIPS 204), and a verifier can replay a run and countersign its score. Source code: <a href="https://github.com/nirholas/forklift-simulator">github.com/nirholas/forklift-simulator</a>. Also playable on <a href="https://three.ws">three.ws</a>.</p>
+				<h2>For developers and AI agents</h2>
+				<p>
+					The simulation runs identically headless in Node, so the repo includes an <strong>MCP server</strong> that lets AI agents operate forklifts, plus
+					<strong>autonomous fleet swarms</strong> that share the aisles through task auctions and space-time path reservations. Finished shifts produce replayable run records signed with
+					<strong>ML-DSA-65</strong>, a post-quantum signature (NIST FIPS 204), and a verifier can replay a run and countersign its score. Source code:
+					<a href="https://github.com/nirholas/forklift-simulator">github.com/nirholas/forklift-simulator</a>. Also playable on <a href="https://three.ws">three.ws</a>.
+				</p>
 
-			<h2>Forklift guides</h2>
-			<ul>
-				<li><a href="./guides/how-to-drive-a-forklift/">How to drive a forklift: controls, start-up, travel rules</a></li>
-				<li><a href="./guides/forklift-pre-shift-inspection-checklist/">Forklift pre-shift inspection checklist (OSHA 1910.178(q)(7))</a></li>
-				<li><a href="./guides/how-to-change-a-forklift-propane-tank/">How to change a forklift propane tank, step by step</a></li>
-				<li><a href="./guides/forklift-stability-triangle/">The stability triangle, load centre and capacity derate</a></li>
-				<li><a href="./guides/loading-a-trailer-with-a-forklift/">Loading a semi trailer with a forklift: dock safety</a></li>
-				<li><a href="./guides/forklift-simulator-for-ai-agents/">Forklift Simulator for AI agents: MCP server, fleets, signed runs</a></li>
-			</ul>
+				<h2>Forklift guides</h2>
+				<ul>
+					<li><a href="./guides/how-to-drive-a-forklift/">How to drive a forklift: controls, start-up, travel rules</a></li>
+					<li><a href="./guides/forklift-pre-shift-inspection-checklist/">Forklift pre-shift inspection checklist (OSHA 1910.178(q)(7))</a></li>
+					<li><a href="./guides/how-to-change-a-forklift-propane-tank/">How to change a forklift propane tank, step by step</a></li>
+					<li><a href="./guides/forklift-stability-triangle/">The stability triangle, load centre and capacity derate</a></li>
+					<li><a href="./guides/loading-a-trailer-with-a-forklift/">Loading a semi trailer with a forklift: dock safety</a></li>
+					<li><a href="./guides/forklift-simulator-for-ai-agents/">Forklift Simulator for AI agents: MCP server, fleets, signed runs</a></li>
+				</ul>
 
-			<h2>FAQ</h2>
-			<p><strong>Is it free?</strong> Yes, in any WebGL browser, with nothing to install.<br>
-			<strong>Does it work on phones?</strong> Yes, with touch and gamepad support; a desktop with a gamepad or keyboard feels best.<br>
-			<strong>Is it certified forklift training?</strong> No. It is a realistic practice and awareness tool. OSHA requires formal instruction, practical training and an evaluation on the actual truck by a qualified person.</p>
-		</article>
-	</main>
-	<script type="module" src="./src/main.js"></script>
-</body>
+				<h2>FAQ</h2>
+				<p>
+					<strong>Is it free?</strong> Yes, in any WebGL browser, with nothing to install.<br />
+					<strong>Does it work on phones?</strong> Yes, with touch and gamepad support; a desktop with a gamepad or keyboard feels best.<br />
+					<strong>Is it certified forklift training?</strong> No. It is a realistic practice and awareness tool. OSHA requires formal instruction, practical training and an evaluation on the actual
+					truck by a qualified person.
+				</p>
+			</article>
+		</main>
+		<script type="module" src="./src/main.js"></script>
+	</body>
 </html>
