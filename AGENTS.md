@@ -28,11 +28,16 @@ src/sim/          headless, deterministic simulation (no three.js, no DOM). Node
 src/pq/record.js  ML-DSA-65 signing and verification of run records
 src/render/       three.js views built from the same layout (warehouse, forklift, props)
 src/game.js       browser game loop, cameras, input, HUD, audio
-src/agent/        WebMCP tools, window API, postMessage bridge for hosts (three.ws)
+src/agent/        WebMCP tools, window API, postMessage bridge for hosts (three.ws; allowedOrigins option)
+src/ui/           HUD (hud.js) and touch controls (touch.js)
 src/embed.js      mountForkliftSimulator(el, opts): the package entry
 mcp/server.mjs    MCP server (stdio) over the headless sim; mcp/protocol.mjs is a zero-dependency MCP core
 test/             node:test suites; mcp.e2e.mjs drives the server with the official SDK client
 plugins/          agent plugin (Claude, Cursor, Codex) with the operate-forklift-simulator skill
+docs/guides/      SEO guide sources (Markdown + front matter) -> public/guides/ via scripts/build-guides.mjs
+docs/launch/      launch copy and directory listings (drafts; the owner posts and submits)
+scripts/          serve-dist.mjs (dist/ with Pages headers), build-guides.mjs, polyhaven-pull.mjs,
+                  sketchfab-catalog.mjs / sketchfab-pull.mjs (needs SKETCHFAB_API_TOKEN), credits.mjs
 ```
 
 ## Rules
@@ -43,8 +48,11 @@ plugins/          agent plugin (Claude, Cursor, Codex) with the operate-forklift
 - Never import three.js or touch the DOM from `src/sim/`.
 - Truck numbers come from published spec sheets (see `docs/research/operations.md`). Mark
   estimates as estimates.
-- Run `npm test` (fast), `npm run test:fleet` and `npm run test:e2e` before pushing. `npm run build`
-  must pass.
+- Run `npm run check` (lint, format check, build, sim tests) before pushing; add `npm run test:fleet`
+  and `npm run test:e2e` when touching the fleet, autopilot or MCP server.
+- Untrusted run records go through `validateRecord` (src/sim/replay.js) before any replay.
+- Guides: edit `docs/guides/*.md`, then `npm run guides` (regenerates public/guides, sitemap.xml,
+  llms-full.txt). Every fact needs a source in docs/research/operations.md.
 - Assets: only CC0 / CC-BY / MIT. Record every third-party asset and its licence in `ASSETS.md`.
   Strip manufacturer logos and trade dress.
 
@@ -56,4 +64,6 @@ npm run dev        # game at http://localhost:5173
 npm test           # sim tests
 npm run test:e2e   # MCP server end to end
 npm run mcp        # MCP server on stdio
+npm run check      # lint + format check + build + sim tests
+npm run serve:dist # dist/ with production headers (CSP) and real 404s
 ```

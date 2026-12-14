@@ -72,7 +72,7 @@ It's a practice and awareness tool, not certified operator training. OSHA requir
 | Camera | <kbd>C</kbd> | Back |
 | Objectives / help / pause | <kbd>Tab</kbd> / <kbd>F1</kbd> / <kbd>Esc</kbd> | |
 
-Touch controls work on phones and tablets.
+Touch controls work on phones and tablets: a virtual stick drives or walks, drag to look, and the on-screen buttons match the keys above.
 
 ### URL parameters
 
@@ -191,6 +191,52 @@ const fleet = new Fleet(sim, { count: 2 });       // autonomous trucks with a de
 for (let i = 0; i < 30 * 120; i++) sim.step();    // 30 simulated seconds at 120 Hz
 for (const bot of fleet.snapshot().bots) console.log(bot.id, bot.phase, bot.position);
 ```
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  subgraph Core["src/sim (headless, deterministic, Rapier)"]
+    Sim[Sim world] --> Truck[Forklift physics]
+    Sim --> Ops[Operator, LPG, docks]
+    Sim --> Safety[OSHA scoring]
+    Fleet[Fleet: auction + cooperative A*] --> Sim
+    Rec[Recorder / replay] --> Sim
+  end
+  Game["Browser game (three.js, HUD, audio, touch)"] --> Sim
+  MCP["MCP server (stdio, 18 tools)"] --> Sim
+  Web["WebMCP / window API / postMessage"] --> Game
+  Rec --> PQ["ML-DSA-65 signed run records"]
+  MCP --> PQ
+```
+
+## Forklift guides
+
+Sourced how-to pages, generated from `docs/guides/` by `npm run guides`:
+[driving and controls](https://forklift-simulator.pages.dev/guides/how-to-drive-a-forklift/) ·
+[pre-shift inspection](https://forklift-simulator.pages.dev/guides/forklift-pre-shift-inspection-checklist/) ·
+[propane tank change](https://forklift-simulator.pages.dev/guides/how-to-change-a-forklift-propane-tank/) ·
+[stability triangle](https://forklift-simulator.pages.dev/guides/forklift-stability-triangle/) ·
+[trailer loading](https://forklift-simulator.pages.dev/guides/loading-a-trailer-with-a-forklift/) ·
+[for AI agents](https://forklift-simulator.pages.dev/guides/forklift-simulator-for-ai-agents/).
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Black screen or "Could not start WebGL" | Enable hardware acceleration in your browser settings, or try `?quality=low`. |
+| Low frame rate | `?quality=low` turns off shadows and post-processing; `medium` drops ambient occlusion. |
+| The truck won't start | Sit down first, put the direction lever in **N**, hold <kbd>T</kbd>. If it cranks but won't fire, the LPG cylinder valve is closed or the cylinder is empty. |
+| The truck won't move | Release the parking brake (<kbd>P</kbd>) and pick a direction (<kbd>F</kbd>/<kbd>R</kbd>). |
+| The forks won't lift | The engine must be running (the pump is engine-driven). A whine with no movement means the relief valve: you hit something or you're overloaded. |
+| A signed run fails `run_verify` | Records from Firefox or Safari may not replay bit-exactly on V8; see [SECURITY.md](SECURITY.md). |
+| MCP calls time out | Physics-heavy tools (`truck_goto`, `truck_pick_pallet`) can take minutes on a slow machine; raise your client's request timeout. |
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for a five-minute setup and the ground rules (the sim
+stays deterministic, realism needs a source). Report vulnerabilities privately; see
+[SECURITY.md](SECURITY.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Project layout
 
