@@ -194,7 +194,7 @@ export class Hud {
 		if (onFoot && list.length) {
 			html = list
 				.slice(0, 9)
-				.map((it, i) => `<div class="fs-act${i === 0 ? ' fs-first' : ''}"><kbd>${i === 0 ? 'E' : i + 1}</kbd> ${esc(it.label)}</div>`)
+				.map((it, i) => `<div class="fs-act${i === 0 ? ' fs-first' : ''}" data-i="${i}"><kbd>${i === 0 ? 'E' : i + 1}</kbd> ${esc(it.label)}</div>`)
 				.join('');
 		} else if (seated && truck && Math.abs(truck.speed) < 0.2) {
 			const tips = [];

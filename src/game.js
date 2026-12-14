@@ -19,10 +19,12 @@ import { buildForklift, poseForklift, poseLpg } from './render/forkliftMesh.js';
 import { PalletsView, buildCylinder, buildPerson, posePerson } from './render/props.js';
 import { Input } from './input.js';
 import { Hud } from './ui/hud.js';
+import { TouchControls, wantsTouch } from './ui/touch.js';
 import { AudioEngine } from './audio.js';
 import { keypair, sign } from './pq/record.js';
 import { outcome } from './sim/replay.js';
 
+const opts_touch = (o) => (o.touch === undefined ? wantsTouch() : !!o.touch);
 const SEATED_CAMS = ['cab', 'chase', 'fork', 'orbit'];
 const FOOT_CAMS = ['foot-fp', 'foot-tp', 'drone'];
 const CAM_LABEL = { cab: 'Cab', chase: 'Chase', fork: 'Fork cam', orbit: 'Orbit', 'foot-fp': 'First person', 'foot-tp': 'Third person', drone: 'Overhead' };
@@ -89,6 +91,14 @@ export class Game {
 			onSetting: (k, v) => this.setting(k, v),
 			onCamera: () => this.cycleCamera(),
 		});
+		this.touch = opts_touch(this.opts) ? new TouchControls(c, this.input) : null;
+		if (this.touch) {
+			c.classList.add('fs-touch-mode');
+			this.hud.prompt.addEventListener('click', (e) => {
+				const row = e.target.closest('.fs-act');
+				if (row && row.dataset.i !== undefined) this.touch.tapAction(Number(row.dataset.i));
+			});
+		}
 		this.renderer.domElement.addEventListener('click', () => {
 			this.audio.start();
 			if (!this.paused) this.input.requestLock();
@@ -509,6 +519,7 @@ export class Game {
 		place(snap.lpg.cage.empty, 0.05);
 		for (; k < this.cageCyl.length; k++) this.cageCyl[k].visible = false;
 
+		if (this.touch) this.touch.setMode(this.paused || this.hud.menuOpen ? 'hidden' : op.state === 'seated' ? 'seated' : op.state === 'foot' ? 'foot' : 'hidden');
 		this._camera(dt, snap);
 		// Shadows follow the view.
 		const focus = this.camera.position;
