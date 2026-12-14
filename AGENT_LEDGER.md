@@ -1,8 +1,8 @@
 # forklift-simulator — agent ledger
-Last run: 2026-12-14 · Status: done for now (pending re-runs listed under Failed)
+Last run: 2026-12-14 · Status: done for now
 
 ## Project
-Forklift Simulator is a browser game (Vite 8, Three.js 0.187, @dimforge/rapier3d-compat 0.21), plain ES modules, Node ≥ 20. `src/sim/` is a headless, deterministic Rapier simulation: an LPG counterbalance truck, warehouse, docks, LPG cylinder procedure and OSHA-style scoring. It powers the game (`src/game.js`), an MCP stdio server (`mcp/server.mjs`, 17 tools), an autonomous fleet (`src/sim/fleet.js`) and ML-DSA-65 signed, replayable run records (`src/pq/record.js`, `src/sim/replay.js`). Hosted on Cloudflare Pages at https://forklift-simulator.pages.dev.
+Forklift Simulator is a browser game (Vite 8, Three.js 0.187, @dimforge/rapier3d-compat 0.21), plain ES modules, Node ≥ 20. `src/sim/` is a headless, deterministic Rapier simulation: an LPG counterbalance truck, warehouse, docks, LPG cylinder procedure and OSHA-style scoring. It powers the game (`src/game.js`), an MCP stdio server (`mcp/server.mjs`, 18 tools), an autonomous fleet (`src/sim/fleet.js`) and ML-DSA-65 signed, replayable run records (`src/pq/record.js`, `src/sim/replay.js`). Hosted on Cloudflare Pages at https://forklift-simulator.pages.dev.
 Build: `npm ci && npm run build`. Tests: `npm test` (sim), `npm run test:fleet`, `npm run test:e2e` (MCP via the official SDK). Run: `npm run dev`; MCP: `npm run mcp`.
 Type: app (game + static site) and library (embed + headless sim) with an MCP server. No contracts, no CLI apart from the MCP bin, no HTTP API.
 
@@ -38,19 +38,24 @@ Type: app (game + static site) and library (embed + headless sim) with an MCP se
 - serve-dist path guard rejects sibling dirs (self-review): 99065d7
 - Prettier pass over the codebase (no behaviour change): 0f758f3
 - README (architecture diagram, guides, troubleshooting, community links), AGENTS.md refresh, launch kit + listings drafts: 8a66a9f
+- Ledger: 5583a4f
+- Seeded truck defects for the pre-shift inspection + tag-out flow, spare truck FL-2, `DEFECTIVE_TRUCK_OPERATED` rule (1910.178(p)(1)), MCP `world_create({ defects })`, skill/changelog: 8cfd05d
+- Touch layering fix found by the phone check (look layer swallowed prompt taps): 81a5146
+- Browser checks in the repo (`test/browser/csp.mjs`, `test/browser/touch.mjs`, `npm run test:browser`), `test:all` no longer globs `test/`: 2c6b685
 
 ## Verified
-- `npm ci`, `npm run build` (repeated after every batch; JSON-LD in dist/index.html parses).
-- `npm test` before changes: 10/10 pass. `test/hardening.test.mjs`: 6/6 pass (validateRecord, bounded replay, replay match, three drop-attribution cases).
-- `npm run lint` clean; `npm run format:check` clean; `node --check` on every reformatted file.
-- MCP e2e with the official SDK: tools/list returns 18 tools incl. `world_delete`; world_create OK. A full run timed out at the SDK's default 60 s on `truck_start` while host load was ~40–66; the test now passes a 15 min per-call timeout (re-run pending, see Failed).
-- `scripts/serve-dist.mjs`: `/` returns CSP + HSTS headers, unknown path returns 404, `/../package.json` returns 404.
-- Static scan of the built bundles: the only CSP-sensitive constructs are `WebAssembly.instantiate(Streaming)` (Rapier, meshopt) covered by `'wasm-unsafe-eval'`; no eval/new Function; the one `new Worker` path is unused and blob workers are allowed.
-- Live site: assets send `access-control-allow-origin: *` (README claim correct).
+- `npm ci`, `npm run build` after every batch; JSON-LD in dist/index.html parses.
+- Unit suite on the final tree: `node --test test/sim.test.mjs test/hardening.test.mjs test/defects.test.mjs` → **21/21 pass** (was 10/10 before this run).
+- MCP e2e with the official SDK (`npm run test:e2e`) → **MCP e2e OK**: 18 tools, truck_start, manual drive (5.9 km/h after 2 s), truck_goto, shift_report, run_sign → run_verify replay match + countersign, oversized record refused, world_delete, resources and prompts.
+- Production CSP at runtime: the game booted from `scripts/serve-dist.mjs` with the real `_headers` → **0 CSP violations**, CSP header present. The only console 404 is the optional `models/forklifts/index.json` probe, now a real 404.
+- Phone emulation (Pixel 7 landscape, touch only) → **ALL PASS**: stick visible, tapping the prompt climbs on, cab buttons shown, seatbelt + forward via buttons, no page errors. (The first run found the layering bug fixed in 81a5146.)
+- `npm run lint` and `npm run format:check` clean; `node --check` on every reformatted file.
+- `scripts/serve-dist.mjs`: CSP + HSTS headers on `/`, 404 for unknown paths, 404 for `/../package.json`.
+- Live site (before this run's changes): assets send `access-control-allow-origin: *`.
 
 ## Failed
-- Browser checks (CSP boot, touch flow) could not complete: host load average 34–66 on 4 cores and the shared disk hit 100% (other sessions), so headless Chromium timed out or was killed. Scripts are ready in the scratch `pw/` (`csp-diag.mjs`, `browser-checks.mjs`); re-run them on an idle machine: `npm run build && npm run serve:dist` then the Playwright checks.
-- Full MCP e2e not yet re-run to completion after the timeout fix (same load issue).
+- `npm run test:fleet` was not re-run this run (fleet code unchanged; the host was overloaded, load 24–66 on 4 cores, and the shared disk hit 100% from other sessions). Run it on an idle machine.
+- First attempts at the browser checks and the e2e failed for environmental reasons only: Playwright's 30 s navigation default and the SDK's 60 s request timeout under load. Both now use long timeouts and pass.
 
 ## Skipped
 - Smart-contract checklist → no contracts.
@@ -73,15 +78,17 @@ Type: app (game + static site) and library (embed + headless sim) with an MCP se
 - **Rotate the Cloudflare token** pasted in chat on 2026-12-13 once deploys move to CI.
 - **Repo settings:** enable Discussions; add the social preview image (public/og.jpg) under Settings → General.
 
+## Notes
+- After a tag-out the spare FL-2 has a full cylinder, so the LPG objective completes once it starts. Deliberate: the change happens on the defective truck's shift, not the spare's.
+
 ## Backlog (impact / effort)
 1. Fleet robustness with 3+ trucks (high / medium): manoeuvre planning for right-angle stacking, deadlock detection, retry with alternate slots; add a 3-truck test with a throughput threshold.
 2. three.ws 3D AI agents as warehouse people + an LLM supervisor (high / medium): the user asked for this; mount three.ws avatars through its SDK, the supervisor talks via the three.ws agents API.
 3. Licensed Sketchfab forklift(s) with separated mast/forks/wheels and a truck picker (high / medium, needs token).
-4. Seeded inspection defects and the tag-out flow (medium / small).
-5. PWA offline cache for the game shell (medium / small).
-6. HUD i18n + translated README (medium / medium).
-7. Hosted remote MCP (Streamable HTTP) on Workers, optionally x402-priced (medium / medium, owner decision).
-8. Per-axle trailer weight readout and load-pattern helper (low / small).
+4. PWA offline cache for the game shell (medium / small).
+5. HUD i18n + translated README (medium / medium).
+6. Hosted remote MCP (Streamable HTTP) on Workers, optionally x402-priced (medium / medium, owner decision).
+7. Per-axle trailer weight readout and load-pattern helper (low / small).
 
 ## Ideas for other repos
 - `scripts/serve-dist.mjs`: test Cloudflare Pages `_headers` (CSP) and 404s locally in any static-site repo.
