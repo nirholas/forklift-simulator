@@ -29,14 +29,15 @@
     "test": "node --test test/sim.test.mjs test/hardening.test.mjs test/defects.test.mjs",
     "test:fleet": "node --test test/fleet.test.mjs",
     "test:e2e": "node test/mcp.e2e.mjs",
-    "test:all": "node --test test/ && node test/mcp.e2e.mjs",
+    "test:all": "npm test && npm run test:fleet && npm run test:e2e",
     "mcp": "node mcp/server.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run lint && npm run format:check && npm run build && npm test",
     "guides": "node scripts/build-guides.mjs",
-    "serve:dist": "node scripts/serve-dist.mjs"
+    "serve:dist": "node scripts/serve-dist.mjs",
+    "test:browser": "node test/browser/csp.mjs && node test/browser/touch.mjs"
   },
   "keywords": [
     "forklift simulator",
@@ -71,6 +72,7 @@
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "marked": "^18.4.1",
+    "playwright": "^1.66.0",
     "prettier": "^3.10.3",
     "vite": "^8.4.2"
   },
