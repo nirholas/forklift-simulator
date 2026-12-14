@@ -1,0 +1,5 @@
+Contact: https://github.com/nirholas/forklift-simulator/security/advisories/new
+Expires: 2027-12-14T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://forklift-simulator.pages.dev/.well-known/security.txt
+Policy: https://github.com/nirholas/forklift-simulator/blob/main/SECURITY.md

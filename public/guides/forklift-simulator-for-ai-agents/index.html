@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forklift Simulator for AI agents - MCP server, fleet swarms and signed runs</title>
+<meta name="description" content="Let Claude and other AI agents operate a physics forklift through the Model Context Protocol - 18 tools for driving, pallets, LPG, docks and an autonomous fleet - with ML-DSA-65 post-quantum signed, replayable runs.">
+<link rel="canonical" href="https://forklift-simulator.pages.dev/guides/forklift-simulator-for-ai-agents/">
+<link rel="alternate" type="text/markdown" href="/guides/forklift-simulator-for-ai-agents/index.md">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Forklift Simulator">
+<meta property="og:title" content="Forklift Simulator for AI agents - MCP server, fleet swarms and signed runs">
+<meta property="og:description" content="Let Claude and other AI agents operate a physics forklift through the Model Context Protocol - 18 tools for driving, pallets, LPG, docks and an autonomous fleet - with ML-DSA-65 post-quantum signed, replayable runs.">
+<meta property="og:url" content="https://forklift-simulator.pages.dev/guides/forklift-simulator-for-ai-agents/">
+<meta property="og:image" content="https://forklift-simulator.pages.dev/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Forklift Simulator for AI agents - MCP server, fleet swarms and signed runs","description":"Let Claude and other AI agents operate a physics forklift through the Model Context Protocol - 18 tools for driving, pallets, LPG, docks and an autonomous fleet - with ML-DSA-65 post-quantum signed, replayable runs.","url":"https://forklift-simulator.pages.dev/guides/forklift-simulator-for-ai-agents/","dateModified":"2026-12-14","author":{"@type":"Person","name":"nirholas","url":"https://github.com/nirholas"},"publisher":{"@type":"Organization","name":"Forklift Simulator","url":"https://forklift-simulator.pages.dev/"},"image":"https://forklift-simulator.pages.dev/og.jpg","mainEntityOfPage":"https://forklift-simulator.pages.dev/guides/forklift-simulator-for-ai-agents/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Forklift Simulator","item":"https://forklift-simulator.pages.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://forklift-simulator.pages.dev/guides/"},{"@type":"ListItem","position":3,"name":"Forklift Simulator for AI agents - MCP server, fleet swarms and signed runs","item":"https://forklift-simulator.pages.dev/guides/forklift-simulator-for-ai-agents/"}]}]}</script>
+<style>html,body{margin:0;background:#0d1014;color:#e5e7eb;font:17px/1.65 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+a{color:#7cc4ff}header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:18px;padding-bottom:18px;border-bottom:1px solid #1f2933}
+header a{color:#fff;text-decoration:none;font-weight:700}.play{background:#f2b705;color:#15120a!important;padding:8px 14px;border-radius:8px}
+h1{font-size:34px;line-height:1.2;color:#fff;margin:32px 0 12px}h2{color:#f2b705;margin-top:36px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid #222c37;padding:6px 8px;text-align:left;vertical-align:top}
+code,pre{background:#161b22;border-radius:6px}code{padding:1px 5px}pre{padding:12px;overflow:auto}kbd{background:#1b232c;border:1px solid #334;border-radius:4px;padding:0 5px}
+.cta{margin:36px 0;padding:18px;border:1px solid #2a3542;border-radius:12px;background:#121820}.more li{margin:4px 0}
+footer{color:#8a97a6;font-size:14px;padding-top:24px;padding-bottom:48px;border-top:1px solid #1f2933;margin-top:40px}</style>
+</head>
+<body>
+<header><a href="/">Forklift Simulator</a><nav><a href="/guides/">Guides</a> &nbsp; <a class="play" href="/">Play free</a></nav></header>
+<main>
+<h1>Forklift Simulator for AI agents</h1>
+<p>Forklift Simulator&#39;s physics core has no rendering, so it runs in Node as well as in the
+browser. An <strong>MCP (Model Context Protocol) server</strong> puts that core in front of AI agents.
+Claude, or any MCP client, can walk the warehouse, start a truck, drive with real pedals
+and levers, pick and place pallets, change the LPG cylinder, work the docks and run an
+autonomous fleet, all in the same deterministic world as the game.</p>
+<h2>Install</h2>
+<pre><code class="language-sh">git clone https://github.com/nirholas/forklift-simulator.git
+cd forklift-simulator &amp;&amp; npm install
+claude mcp add forklift-simulator -- node &quot;$PWD/mcp/server.mjs&quot;
+</code></pre>
+<h2>The 18 tools</h2>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Tools</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>World</td>
+<td><code>world_create</code>, <code>world_state</code>, <code>world_advance</code>, <code>world_delete</code></td>
+</tr>
+<tr>
+<td>Truck by hand</td>
+<td><code>truck_controls</code>, <code>truck_command</code></td>
+</tr>
+<tr>
+<td>Truck autopilot</td>
+<td><code>truck_start</code>, <code>truck_goto</code>, <code>truck_pick_pallet</code>, <code>truck_place_pallet</code></td>
+</tr>
+<tr>
+<td>On foot</td>
+<td><code>operator_walk</code>, <code>operator_interact</code></td>
+</tr>
+<tr>
+<td>Fleet</td>
+<td><code>fleet_spawn</code>, <code>fleet_dispatch</code>, <code>fleet_status</code></td>
+</tr>
+<tr>
+<td>Scoring and proof</td>
+<td><code>shift_report</code>, <code>run_sign</code>, <code>run_verify</code></td>
+</tr>
+</tbody></table>
+<p>Worlds are deterministic and advance only when a tool advances them. The same seed and the
+same calls always give the same result.</p>
+<h2>Try these prompts</h2>
+<ul>
+<li>&quot;Create a world and work the shift objectives like a certified forklift operator.
+Narrate every OSHA-relevant decision, and finish with <code>run_sign</code>.&quot;</li>
+<li>&quot;Spawn three autonomous trucks, dispatch pallet moves, and report throughput and any
+stuck jobs.&quot;</li>
+<li>&quot;Verify this signed run with replay and write a short operator evaluation.&quot;</li>
+</ul>
+<h2>Autonomous fleet (swarm)</h2>
+<p>Fleet trucks get jobs through a <strong>contract-net auction</strong>: each idle truck bids its estimated
+cost, and the lowest bid wins. Routes come from <strong>cooperative A</strong>* over a space-time
+reservation table, on an occupancy grid built from the same geometry as the physics. Zone
+locks let only one truck manoeuvre in a pick or drop zone at a time. The autopilot then
+drives each truck through the physics, with pedals, steering and the fork levers. There&#39;s
+no teleporting.</p>
+<h2>Post-quantum signed runs</h2>
+<p>Every input is recorded by tick. <code>run_sign</code> signs the run record (seed, settings, inputs,
+outcome) with <strong>ML-DSA-65</strong>, the NIST FIPS 204 post-quantum signature. <code>run_verify</code> checks
+the signatures. With <code>replay: true</code> it re-runs the inputs headlessly, compares the outcome
+and countersigns on a match. OSHA requires operator evaluations at least every three years
+(1910.178(l)(4)(iii)), so evaluation records need signatures that stay sound for years.</p>
+<h2>In the browser</h2>
+<p>The game also exposes WebMCP tools (<code>navigator.modelContext</code>, where the browser provides
+it), a <code>window.forkliftSimulator</code> API, and a postMessage RPC for host pages. three.ws uses
+the RPC to embed it.</p>
+<p>Source: <a href="https://github.com/nirholas/forklift-simulator">github.com/nirholas/forklift-simulator</a></p>
+
+<div class="cta"><b>Practise it for free.</b> <a href="/">Forklift Simulator</a> runs in your browser with real physics and scores your shift against OSHA rules. No download.</div>
+<h2>More guides</h2><ul class="more"><li><a href="/guides/forklift-pre-shift-inspection-checklist/">Forklift pre-shift inspection checklist (OSHA 1910.178(q)(7))</a></li><li><a href="/guides/forklift-stability-triangle/">The forklift stability triangle, load centre and capacity derate, explained</a></li><li><a href="/guides/how-to-change-a-forklift-propane-tank/">How to change a forklift propane tank (LPG cylinder), step by step</a></li><li><a href="/guides/how-to-drive-a-forklift/">How to drive a forklift - controls, start-up, travel rules and shutdown</a></li><li><a href="/guides/loading-a-trailer-with-a-forklift/">Loading and unloading a semi trailer with a forklift - dock safety step by step</a></li></ul>
+</main>
+<footer>Forklift Simulator is a free, open-source 3D forklift game in your browser. <a href="https://github.com/nirholas/forklift-simulator">Source on GitHub</a>. These guides are for awareness and practice, not operator certification.</footer>
+</body>
+</html>

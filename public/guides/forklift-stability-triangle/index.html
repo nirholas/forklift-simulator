@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The forklift stability triangle, load centre and capacity derate, explained</title>
+<meta name="description" content="Why counterbalance forklifts tip, with the numbers - the stability triangle, combined centre of gravity, the load-centre derate formula, and why raised loads, forward tilt and turning are dangerous.">
+<link rel="canonical" href="https://forklift-simulator.pages.dev/guides/forklift-stability-triangle/">
+<link rel="alternate" type="text/markdown" href="/guides/forklift-stability-triangle/index.md">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Forklift Simulator">
+<meta property="og:title" content="The forklift stability triangle, load centre and capacity derate, explained">
+<meta property="og:description" content="Why counterbalance forklifts tip, with the numbers - the stability triangle, combined centre of gravity, the load-centre derate formula, and why raised loads, forward tilt and turning are dangerous.">
+<meta property="og:url" content="https://forklift-simulator.pages.dev/guides/forklift-stability-triangle/">
+<meta property="og:image" content="https://forklift-simulator.pages.dev/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"The forklift stability triangle, load centre and capacity derate, explained","description":"Why counterbalance forklifts tip, with the numbers - the stability triangle, combined centre of gravity, the load-centre derate formula, and why raised loads, forward tilt and turning are dangerous.","url":"https://forklift-simulator.pages.dev/guides/forklift-stability-triangle/","dateModified":"2026-12-14","author":{"@type":"Person","name":"nirholas","url":"https://github.com/nirholas"},"publisher":{"@type":"Organization","name":"Forklift Simulator","url":"https://forklift-simulator.pages.dev/"},"image":"https://forklift-simulator.pages.dev/og.jpg","mainEntityOfPage":"https://forklift-simulator.pages.dev/guides/forklift-stability-triangle/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Forklift Simulator","item":"https://forklift-simulator.pages.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://forklift-simulator.pages.dev/guides/"},{"@type":"ListItem","position":3,"name":"The forklift stability triangle, load centre and capacity derate, explained","item":"https://forklift-simulator.pages.dev/guides/forklift-stability-triangle/"}]}]}</script>
+<style>html,body{margin:0;background:#0d1014;color:#e5e7eb;font:17px/1.65 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+a{color:#7cc4ff}header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:18px;padding-bottom:18px;border-bottom:1px solid #1f2933}
+header a{color:#fff;text-decoration:none;font-weight:700}.play{background:#f2b705;color:#15120a!important;padding:8px 14px;border-radius:8px}
+h1{font-size:34px;line-height:1.2;color:#fff;margin:32px 0 12px}h2{color:#f2b705;margin-top:36px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid #222c37;padding:6px 8px;text-align:left;vertical-align:top}
+code,pre{background:#161b22;border-radius:6px}code{padding:1px 5px}pre{padding:12px;overflow:auto}kbd{background:#1b232c;border:1px solid #334;border-radius:4px;padding:0 5px}
+.cta{margin:36px 0;padding:18px;border:1px solid #2a3542;border-radius:12px;background:#121820}.more li{margin:4px 0}
+footer{color:#8a97a6;font-size:14px;padding-top:24px;padding-bottom:48px;border-top:1px solid #1f2933;margin-top:40px}</style>
+</head>
+<body>
+<header><a href="/">Forklift Simulator</a><nav><a href="/guides/">Guides</a> &nbsp; <a class="play" href="/">Play free</a></nav></header>
+<main>
+<h1>The forklift stability triangle</h1>
+<p>A counterbalance forklift is a see-saw. The front axle is the pivot, the load sits on one
+side, and the truck plus its counterweight sit on the other. Tip-overs account for about a
+quarter of forklift deaths (NIOSH Alert 2001-109), and almost all of them come from the
+physics below.</p>
+<h2>Three points, not four</h2>
+<p>A sit-down counterbalance truck rests on <strong>three effective points</strong>: the two front tyre
+patches and the <strong>pivot pin at the centre of the rear steer axle</strong>. The rear axle swings
+on that pin, so the rear wheels don&#39;t add rigid support. The triangle joining these three
+points is the <strong>stability triangle</strong> (OSHA training materials; ANSI/ITSDF B56.1 §4.4).</p>
+<p>The truck is stable while the <strong>combined centre of gravity</strong> (truck plus load) stays
+inside the triangle. Acceleration matters too: braking, turning and slopes tilt the
+effective gravity vector, so the test is where gravity minus acceleration, drawn through
+the combined centre of gravity, meets the floor.</p>
+<h2>Real numbers: a 5,000 lb truck</h2>
+<p>From the published axle loads of a 5,000 lb pneumatic LPG truck (Toyota 8FGU25 class:
+7,840 lb unloaded, 65 in wheelbase, 18.5 in from front axle to fork face):</p>
+<ul>
+<li>The unloaded centre of gravity is <strong>40.3 in behind the front axle</strong>.</li>
+<li>Counter-moment: 7,840 lb × 40.3 in ≈ <strong>315,900 lb·in</strong>.</li>
+<li>Rated load moment: 5,000 lb × (18.5 + 24) in = <strong>212,500 lb·in</strong>.</li>
+<li>Static tipping load at a 24 in load centre: 315,900 / 42.5 ≈ <strong>7,430 lb</strong>.</li>
+</ul>
+<p>So the rated capacity is about <strong>67% of the static tipping load</strong>. The margin is there for
+braking, slopes, raised loads and forward tilt.</p>
+<h2>Load centre and the capacity derate</h2>
+<p>Capacity is rated at a <strong>load centre</strong>: the distance from the fork face to the load&#39;s
+centre of gravity, usually 24 in. Push the load&#39;s centre out and the moment grows, so the
+allowed weight falls. At a constant moment about the front axle:</p>
+<pre><code>W_allowed = W_rated × (d + LC_rated) / (d + LC)
+</code></pre>
+<p>Here <code>d</code> is the distance from the front axle to the fork face. For the truck above:</p>
+<table>
+<thead>
+<tr>
+<th>Load centre</th>
+<th>Allowed load</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>24 in</td>
+<td>5,000 lb</td>
+</tr>
+<tr>
+<td>30 in</td>
+<td>about 4,380 lb</td>
+</tr>
+<tr>
+<td>36 in</td>
+<td>about 3,900 lb</td>
+</tr>
+<tr>
+<td>48 in</td>
+<td>about 3,200 lb</td>
+</tr>
+</tbody></table>
+<p>Many trainers teach the simpler, more conservative <code>W × 24 / LC</code>. <strong>The truck&#39;s data plate
+and load chart override both.</strong> Tall masts also derate with height: on this class of truck
+a 189 in triplex mast loses a few percent of capacity at full height, mostly because of
+<strong>lateral</strong> stability.</p>
+<h2>Why the classic mistakes tip trucks</h2>
+<ul>
+<li><strong>Raising the load</strong> lifts the combined centre of gravity, so a small lean or a little
+braking moves its projection outside the triangle.</li>
+<li><strong>Tilting forward with the load high</strong> moves the load outward and adds moment. Tilt
+forward only directly over the stack (OSHA 1910.178(o)(5)).</li>
+<li><strong>Turning fast when empty:</strong> an unloaded truck&#39;s centre of gravity sits far back, near
+the narrow rear tip of the triangle, so it tips sideways more easily than a truck carrying
+a load low.</li>
+<li><strong>Turning on a ramp</strong> puts the side of the triangle downhill. Never turn on a grade.</li>
+</ul>
+<h2>In a tip-over</h2>
+<p><strong>Don&#39;t jump.</strong> Stay in the seat with the seatbelt on, grip the steering wheel, brace your
+feet and lean away from the direction of the tip. That is the guidance in operator
+manuals and NIOSH 2001-109.</p>
+<h2>See it happen</h2>
+<p><a href="/">Forklift Simulator</a> runs on rigid-body physics: the forks and mast are part of the
+truck&#39;s body, so a load really moves the centre of gravity. The dashboard&#39;s STAB bar shows
+your margin to the edge of the triangle, including braking and cornering.</p>
+<p><em>Engineering summary for awareness. Always follow your truck&#39;s data plate and load chart.</em></p>
+
+<div class="cta"><b>Practise it for free.</b> <a href="/">Forklift Simulator</a> runs in your browser with real physics and scores your shift against OSHA rules. No download.</div>
+<h2>More guides</h2><ul class="more"><li><a href="/guides/forklift-pre-shift-inspection-checklist/">Forklift pre-shift inspection checklist (OSHA 1910.178(q)(7))</a></li><li><a href="/guides/forklift-simulator-for-ai-agents/">Forklift Simulator for AI agents - MCP server, fleet swarms and signed runs</a></li><li><a href="/guides/how-to-change-a-forklift-propane-tank/">How to change a forklift propane tank (LPG cylinder), step by step</a></li><li><a href="/guides/how-to-drive-a-forklift/">How to drive a forklift - controls, start-up, travel rules and shutdown</a></li><li><a href="/guides/loading-a-trailer-with-a-forklift/">Loading and unloading a semi trailer with a forklift - dock safety step by step</a></li></ul>
+</main>
+<footer>Forklift Simulator is a free, open-source 3D forklift game in your browser. <a href="https://github.com/nirholas/forklift-simulator">Source on GitHub</a>. These guides are for awareness and practice, not operator certification.</footer>
+</body>
+</html>

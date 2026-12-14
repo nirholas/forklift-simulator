@@ -1,0 +1,452 @@
+# Forklift Simulator: full guides
+
+> Free, realistic 3D forklift simulator in the browser, built on Three.js and Rapier physics. Walk a full warehouse, inspect and fuel an LPG counterbalance forklift, handle pallets and racking, and load semi trailers at the dock, scored against OSHA 29 CFR 1910.178. The same deterministic physics runs headless behind an MCP server for AI agents, with an autonomous fleet and ML-DSA-65 (post-quantum) signed run records.
+
+# Forklift pre-shift inspection checklist
+
+OSHA 29 CFR 1910.178(q)(7) requires a forklift to be examined **before it is placed in
+service, and at least daily**. Where trucks run around the clock, it must be examined after
+each shift. A truck that is found unsafe is removed from service and reported
+(1910.178(p)(1)). You must not operate it with a fuel leak (1910.178(p)(4)).
+
+The checklist has two parts: a walk-around with the key off, then operational checks from
+the seat. [Forklift Simulator](/) has both, so you can practise the routine.
+
+## Part A: visual walk-around (key off)
+
+1. Previously reported defects have been fixed.
+2. The truck stands level. A lean means a flat tire or chassis damage.
+3. No puddles under the truck: oil, coolant, hydraulic fluid or fuel.
+4. **Tires and wheels:** cuts, gouges, chunking, wear; pressure on pneumatic tires; lug nuts
+   tight; rims not bent.
+5. **Forks:** cracks (especially at the heel), bends, uneven tips, locking pins engaged.
+6. **Mast and lift chains:** cracks, equal chain tension on both sides, lubrication. Never
+   reach into the mast.
+7. **Load backrest and overhead guard** in place and undamaged.
+8. **Data plate** present and legible, matching the truck and its attachments.
+9. **Seatbelt** latches and retracts, with no cuts.
+10. **Engine:** oil, coolant, hydraulic oil, belts and hoses.
+11. **LPG cylinder:** seated on its locating pin, relief valve up, strap latched, hose and
+    coupler in good condition, no dents, no smell or hiss of gas.
+
+## Part B: operational checks (seated, belted, engine running)
+
+1. Warning lamps light at key on, then go out once the engine runs.
+2. **Horn** works.
+3. **Lights**, strobe and blue spot, if fitted.
+4. **Service brake:** firm pedal; stops the truck in a short distance at low speed.
+5. **Parking brake** holds.
+6. **Inching pedal:** releases the drive, then brakes.
+7. **Steering:** full lock both ways, no excessive play.
+8. **Forward and reverse** engage.
+9. **Lift and lower** through full height without chatter or drift.
+10. **Tilt** forward and back; side shift if fitted.
+11. **Operator presence system:** stand up and confirm the hydraulics lock.
+
+## If you find a defect
+
+Don't operate the truck. Tag it out of service, report the defect, and record it on the
+checklist. Repairs must be made by authorised people (1910.178(q)(1)).
+
+## Practise it
+
+In [Forklift Simulator](/) the pre-shift inspection is a shift objective. Walk around FL-1
+and check every point, then do the operational checks from the seat. Driving before the
+inspection is complete is flagged under 1910.178(q)(7).
+
+*This checklist summarises OSHA and ANSI/ITSDF B56.1 guidance for awareness. Your truck's
+operator manual and your employer's checklist take precedence.*
+
+Source: https://forklift-simulator.pages.dev/guides/forklift-pre-shift-inspection-checklist/
+
+---
+
+# Forklift Simulator for AI agents
+
+Forklift Simulator's physics core has no rendering, so it runs in Node as well as in the
+browser. An **MCP (Model Context Protocol) server** puts that core in front of AI agents.
+Claude, or any MCP client, can walk the warehouse, start a truck, drive with real pedals
+and levers, pick and place pallets, change the LPG cylinder, work the docks and run an
+autonomous fleet, all in the same deterministic world as the game.
+
+## Install
+
+```sh
+git clone https://github.com/nirholas/forklift-simulator.git
+cd forklift-simulator && npm install
+claude mcp add forklift-simulator -- node "$PWD/mcp/server.mjs"
+```
+
+## The 18 tools
+
+| Group | Tools |
+|---|---|
+| World | `world_create`, `world_state`, `world_advance`, `world_delete` |
+| Truck by hand | `truck_controls`, `truck_command` |
+| Truck autopilot | `truck_start`, `truck_goto`, `truck_pick_pallet`, `truck_place_pallet` |
+| On foot | `operator_walk`, `operator_interact` |
+| Fleet | `fleet_spawn`, `fleet_dispatch`, `fleet_status` |
+| Scoring and proof | `shift_report`, `run_sign`, `run_verify` |
+
+Worlds are deterministic and advance only when a tool advances them. The same seed and the
+same calls always give the same result.
+
+## Try these prompts
+
+- "Create a world and work the shift objectives like a certified forklift operator.
+  Narrate every OSHA-relevant decision, and finish with `run_sign`."
+- "Spawn three autonomous trucks, dispatch pallet moves, and report throughput and any
+  stuck jobs."
+- "Verify this signed run with replay and write a short operator evaluation."
+
+## Autonomous fleet (swarm)
+
+Fleet trucks get jobs through a **contract-net auction**: each idle truck bids its estimated
+cost, and the lowest bid wins. Routes come from **cooperative A*** over a space-time
+reservation table, on an occupancy grid built from the same geometry as the physics. Zone
+locks let only one truck manoeuvre in a pick or drop zone at a time. The autopilot then
+drives each truck through the physics, with pedals, steering and the fork levers. There's
+no teleporting.
+
+## Post-quantum signed runs
+
+Every input is recorded by tick. `run_sign` signs the run record (seed, settings, inputs,
+outcome) with **ML-DSA-65**, the NIST FIPS 204 post-quantum signature. `run_verify` checks
+the signatures. With `replay: true` it re-runs the inputs headlessly, compares the outcome
+and countersigns on a match. OSHA requires operator evaluations at least every three years
+(1910.178(l)(4)(iii)), so evaluation records need signatures that stay sound for years.
+
+## In the browser
+
+The game also exposes WebMCP tools (`navigator.modelContext`, where the browser provides
+it), a `window.forkliftSimulator` API, and a postMessage RPC for host pages. three.ws uses
+the RPC to embed it.
+
+Source: [github.com/nirholas/forklift-simulator](https://github.com/nirholas/forklift-simulator)
+
+Source: https://forklift-simulator.pages.dev/guides/forklift-simulator-for-ai-agents/
+
+---
+
+# The forklift stability triangle
+
+A counterbalance forklift is a see-saw. The front axle is the pivot, the load sits on one
+side, and the truck plus its counterweight sit on the other. Tip-overs account for about a
+quarter of forklift deaths (NIOSH Alert 2001-109), and almost all of them come from the
+physics below.
+
+## Three points, not four
+
+A sit-down counterbalance truck rests on **three effective points**: the two front tyre
+patches and the **pivot pin at the centre of the rear steer axle**. The rear axle swings
+on that pin, so the rear wheels don't add rigid support. The triangle joining these three
+points is the **stability triangle** (OSHA training materials; ANSI/ITSDF B56.1 §4.4).
+
+The truck is stable while the **combined centre of gravity** (truck plus load) stays
+inside the triangle. Acceleration matters too: braking, turning and slopes tilt the
+effective gravity vector, so the test is where gravity minus acceleration, drawn through
+the combined centre of gravity, meets the floor.
+
+## Real numbers: a 5,000 lb truck
+
+From the published axle loads of a 5,000 lb pneumatic LPG truck (Toyota 8FGU25 class:
+7,840 lb unloaded, 65 in wheelbase, 18.5 in from front axle to fork face):
+
+- The unloaded centre of gravity is **40.3 in behind the front axle**.
+- Counter-moment: 7,840 lb × 40.3 in ≈ **315,900 lb·in**.
+- Rated load moment: 5,000 lb × (18.5 + 24) in = **212,500 lb·in**.
+- Static tipping load at a 24 in load centre: 315,900 / 42.5 ≈ **7,430 lb**.
+
+So the rated capacity is about **67% of the static tipping load**. The margin is there for
+braking, slopes, raised loads and forward tilt.
+
+## Load centre and the capacity derate
+
+Capacity is rated at a **load centre**: the distance from the fork face to the load's
+centre of gravity, usually 24 in. Push the load's centre out and the moment grows, so the
+allowed weight falls. At a constant moment about the front axle:
+
+```
+W_allowed = W_rated × (d + LC_rated) / (d + LC)
+```
+
+Here `d` is the distance from the front axle to the fork face. For the truck above:
+
+| Load centre | Allowed load |
+|---|---|
+| 24 in | 5,000 lb |
+| 30 in | about 4,380 lb |
+| 36 in | about 3,900 lb |
+| 48 in | about 3,200 lb |
+
+Many trainers teach the simpler, more conservative `W × 24 / LC`. **The truck's data plate
+and load chart override both.** Tall masts also derate with height: on this class of truck
+a 189 in triplex mast loses a few percent of capacity at full height, mostly because of
+**lateral** stability.
+
+## Why the classic mistakes tip trucks
+
+- **Raising the load** lifts the combined centre of gravity, so a small lean or a little
+  braking moves its projection outside the triangle.
+- **Tilting forward with the load high** moves the load outward and adds moment. Tilt
+  forward only directly over the stack (OSHA 1910.178(o)(5)).
+- **Turning fast when empty:** an unloaded truck's centre of gravity sits far back, near
+  the narrow rear tip of the triangle, so it tips sideways more easily than a truck carrying
+  a load low.
+- **Turning on a ramp** puts the side of the triangle downhill. Never turn on a grade.
+
+## In a tip-over
+
+**Don't jump.** Stay in the seat with the seatbelt on, grip the steering wheel, brace your
+feet and lean away from the direction of the tip. That is the guidance in operator
+manuals and NIOSH 2001-109.
+
+## See it happen
+
+[Forklift Simulator](/) runs on rigid-body physics: the forks and mast are part of the
+truck's body, so a load really moves the centre of gravity. The dashboard's STAB bar shows
+your margin to the edge of the triangle, including braking and cornering.
+
+*Engineering summary for awareness. Always follow your truck's data plate and load chart.*
+
+Source: https://forklift-simulator.pages.dev/guides/forklift-stability-triangle/
+
+---
+
+# How to change a forklift propane tank
+
+A forklift propane tank change takes about five minutes. The steps below follow the
+Canadian Centre for Occupational Health and Safety (CCOHS), the Hyster and Toyota operator
+manuals and the Propane Education & Research Council (PERC). Where it applies, each step
+cites OSHA 29 CFR 1910.110 (LP-gas) or 1910.178 (powered industrial trucks).
+
+**Only trained, authorised people should change cylinders.** You can practise every step
+in [Forklift Simulator](/), where the evaluator flags the mistakes listed at the end.
+
+## What you need
+
+- **PPE:** leather or insulated gloves, because liquid propane causes freeze burns at about
+  −44 °F, and eye protection. For inspection the OSHA eTool specifies a face shield, long
+  sleeves and gauntlet gloves.
+- **A full cylinder:** standard forklift cylinders hold 33.5 lb of propane (about 7.7–7.9 US
+  gallons). A full steel cylinder weighs about 68–70 lb and a full aluminium one about
+  56–58 lb.
+- **A place to do it:** outdoors where possible, well ventilated, away from drains, pits and
+  ignition sources. Propane vapour is about twice as heavy as air and pools in low spots.
+
+## Step by step
+
+1. **Park in the change area.** Direction lever in neutral, forks lowered, parking brake set.
+2. **Close the cylinder service valve.** Turn it clockwise until it is fully closed.
+3. **Let the engine run until it stalls.** This empties the fuel line between the cylinder
+   and the regulator. OSHA 1910.110(e)(5)(iv)(e) recognises closing the valve and running the
+   engine until the line empties as the way to limit escaping fuel during an exchange.
+4. **Key off.**
+5. **Disconnect the hose at the quick coupler.** Unscrew the coupling nut counter-clockwise,
+   by hand.
+6. **Release the bracket strap or latch.** On swing-down brackets, never stand under the
+   bracket while unlocking it.
+7. **Lift the empty cylinder off with both hands.** Bend your knees. An "empty" steel
+   cylinder still weighs about 35 lb. Never drag, drop or roll cylinders.
+8. **Store the empty in the cage's EMPTY rack** with its valve closed.
+9. **Inspect the replacement.** Look for dents, gouges, bulges, corrosion and a damaged
+   valve. Check that the service valve O-ring is present and undamaged. Reject and tag a
+   damaged cylinder.
+10. **Seat the full cylinder on the locating pin.** The pin on the bracket must pass through
+    the hole in the cylinder collar. That puts the **pressure relief valve at 12 o'clock**,
+    in the vapour space, and the liquid pickup tube at the bottom. A rotated cylinder puts
+    the relief valve in the liquid, so a relief event would vent liquid propane, which
+    expands about 250 times.
+11. **Latch the strap.** OSHA 1910.110(e)(4) requires the cylinder to be secured against
+    jarring loose, slipping or rotating.
+12. **Connect the coupler hand-tight, with no tools.** The valve is designed to be tightened
+    by hand.
+13. **Open the service valve slowly**, counter-clockwise.
+14. **Leak check.** A hiss of one or two seconds is normal; longer means a leak. Smell (the
+    odorant smells of rotten eggs), listen, and look for frost. Use soapy water on the
+    coupling, never a flame.
+15. **If it leaks:** close the valve, disconnect, clean the coupling, reconnect and test again.
+    If it still leaks, try another cylinder. If that leaks too, tag the truck out of service.
+
+## Storing cylinders
+
+- Store them in a secure cage, **relief valve at 12 o'clock**, valves closed, away from exits
+  and stairways (OSHA 1910.110(f)(2)(ii)).
+- Indoors in buildings not open to the public, OSHA caps storage at 300 lb of LP-gas, about
+  eight full 33.5 lb cylinders (1910.110(f)(4)(i)).
+
+## Mistakes the simulator flags
+
+| Mistake | Reference |
+|---|---|
+| Handling the cylinder or coupler without gloves | NFPA 58 / PERC |
+| No eye or face protection | NFPA 58 / PERC |
+| Disconnecting the hose with the valve open | NFPA 58 |
+| Working on the fuel connection with the engine running | 29 CFR 1910.178(f)(1) |
+| Running with the cylinder off its locating pin | NFPA 58 |
+| Driving with the strap unlatched | NFPA 58 |
+| Starting without a leak check | PERC |
+| Storing a cylinder with its valve open | NFPA 58 |
+
+*This guide is for awareness and practice, not certification. Follow your truck's operator
+manual and your site's procedures.*
+
+Source: https://forklift-simulator.pages.dev/guides/how-to-change-a-forklift-propane-tank/
+
+---
+
+# How to drive a forklift
+
+This guide covers a sit-down counterbalance forklift with a torque-converter (powershift)
+transmission, the most common warehouse truck. The controls follow ANSI/ITSDF B56.1, so
+they are laid out the same way on every US-market truck. The numbers are for a typical
+5,000 lb LPG truck (Toyota 8FGU25 class). You can practise all of it in
+[Forklift Simulator](/).
+
+## The controls
+
+**Pedals, left to right:**
+
+- **Inching pedal:** the first part of its travel slips the transmission so the truck
+  creeps, and the rest of the travel applies the brakes. Use it to keep the engine fast,
+  which speeds up the hydraulics, while moving the truck by millimetres.
+- **Service brake:** the wide pedal in the centre.
+- **Accelerator:** right foot.
+
+**Direction lever** (left of the steering column): push it forward for forward (load end
+leading), pull it back for reverse, middle for neutral. The engine only starts in
+**neutral**.
+
+**Hydraulic levers** (right hand, on the cowl). B56.1 Table 14 sets the directions:
+
+| Lever | Pull back | Push forward |
+|---|---|---|
+| Lift | Raise | Lower |
+| Tilt | Mast back | Mast forward |
+| Side shift | Load right | Load left |
+
+Lift speed depends on lever stroke **and** engine speed. Lowering is gravity-driven, so it
+depends only on lever stroke.
+
+**Steering:** the rear wheels steer, so the **tail swings out** when you turn. Watch the
+counterweight, not the forks, when you turn near racking or people.
+
+## Starting an LPG forklift
+
+1. Walk around the truck for the [pre-shift inspection](/guides/forklift-pre-shift-inspection-checklist/).
+2. Mount with **three points of contact**, facing the truck. Never use the steering wheel as
+   a handhold.
+3. Adjust the seat and **fasten the seatbelt**.
+4. Check: direction lever in **neutral**, parking brake **set**, forks **down**.
+5. Open the LPG cylinder valve **slowly**.
+6. Turn the key to ON, then to START. Don't pump the accelerator.
+7. Do the operational checks, then release the parking brake.
+
+## Travel rules
+
+| Rule | Reference |
+|---|---|
+| Forks about 4–6 in off the floor and tilted back when travelling | B56.1 5.3.10; OSHA eTool |
+| Sound the horn and slow down at cross aisles and blind corners | OSHA 1910.178(n)(4) |
+| Keep a speed that lets you stop safely; obey posted limits | 1910.178(n)(8) |
+| If the load blocks your view, travel in reverse | 1910.178(n)(4) |
+| Don't turn or travel with the load raised | 1910.178(n)(15) |
+| Tilt forward with a raised load only directly over the stack | 1910.178(o)(5) |
+| No passengers | 1910.178(m)(3) |
+| Wear the seatbelt; in a tip-over stay in the seat, hold on and lean away | B56.1 §7.41; operator manuals |
+
+## Parking and shutdown
+
+Before you leave the seat, even briefly: stop, put the **direction lever in neutral**, set
+the **parking brake** and lower the **forks flat on the floor** (OSHA 1910.178(m)(5)). If
+you will be more than 25 ft away or out of sight, also **switch the engine off**.
+
+## Practise it
+
+[Forklift Simulator](/) uses these controls: <kbd>W</kbd>/<kbd>S</kbd> for the accelerator
+and brake, <kbd>Q</kbd> for inching, <kbd>F</kbd>/<kbd>N</kbd>/<kbd>R</kbd> for the
+direction lever, <kbd>I</kbd>/<kbd>K</kbd> to lift and lower, <kbd>J</kbd>/<kbd>L</kbd> to
+tilt, and <kbd>T</kbd> for the key. A gamepad and touch controls work too. An evaluator
+scores your shift against the rules above.
+
+*For awareness and practice only. OSHA requires formal instruction, practical training and
+an evaluation on the actual truck before anyone operates one at work (1910.178(l)).*
+
+Source: https://forklift-simulator.pages.dev/guides/how-to-drive-a-forklift/
+
+---
+
+# Loading a semi trailer with a forklift
+
+Most dock accidents happen when the trailer moves while a forklift is inside it. The driver
+pulls away early, or the trailer slowly **creeps** away from the dock under repeated
+forklift braking. This guide follows OSHA 29 CFR 1910.178(k), (m)(7) and (n)(11), the
+OSHA loading-dock eTool and ANSI/ITSDF B56.1 §5.2.15.
+
+## 1. Secure the trailer before any forklift enters
+
+- **Brakes set and wheel chocks under the rear wheels** (OSHA 1910.178(k)(1)), **or a
+  vehicle restraint (dock lock)** that hooks the trailer's rear impact guard. OSHA accepts
+  mechanical restraints that give equivalent protection.
+- **Uncoupled trailer** (no tractor under it): put **jack stands under the nose**, so the
+  trailer can't upend or collapse its landing gear when the forklift drives to the front
+  (1910.178(k)(3); B56.1 5.2.15).
+- **Check the trailer floor** for breaks, rot and holes before driving on it
+  (1910.178(m)(7)). A loaded 5,000 lb truck puts about 11,000 lb on its front axle.
+- **Light the inside of the trailer** with a dock light or the truck's lights.
+
+## 2. Read the dock lights
+
+On a typical restraint system:
+
+| Restraint | Inside light (forklift) | Outside light (driver) | Meaning |
+|---|---|---|---|
+| Released | **Red** | Green | Do **not** enter the trailer |
+| Engaged | **Green** | Red | Trailer secured: loading allowed |
+
+Check the inside light **before every entry**, not just the first. Someone may have
+released the restraint since you last looked.
+
+## 3. Use the dock leveler
+
+1. Trailer backed against the bumpers, restraint engaged, door open.
+2. Activate the leveler: the deck rises, the **lip extends**, and the deck lowers until the
+   lip rests on the trailer bed. Lips are typically 16–18 in long.
+3. Dockboards and levelers must be secured before you drive over them (1910.178(n)(11)).
+   Cross slowly and straight, with the forks slightly raised over the crest.
+4. When you're done: forklift out → leveler stored → door closed → restraint released.
+
+## 4. Inside the trailer
+
+- **Unloading:** enter slowly and straight with the forks low, take the rear pallets first,
+  and reverse out with the load. Sound the horn as you come out onto the dock.
+- **Loading:** load from the **nose toward the doors**, tight to the nose and to each
+  other. Don't shove loads with the forks.
+- **Mast height:** dry-van doors are about 108–110 in high. Double-stacking inside a
+  trailer needs a **full-free-lift mast**, so the forks can rise without the mast hitting
+  the roof.
+- **Walking pace.** Watch the side walls and your tail swing.
+
+## How many pallets fit in a 53 ft trailer?
+
+With 48 × 40 in GMA pallets in a trailer about 630 in long and 98–101 in wide:
+
+| Pattern | Positions per tier |
+|---|---|
+| Straight (48 in side along the trailer, 2 across) | **26** |
+| Pinwheel (alternating straight and turned) | **about 28** |
+| Turned (40 in along the trailer, 2 across) | up to 30, only with 4-way pallets and the full 630 in |
+
+US federal limits are **80,000 lb gross**, 20,000 lb on a single axle and 34,000 lb on a
+tandem (23 CFR 658.17). Spread weight evenly along the trailer and from side to side.
+
+## Practise it
+
+In [Forklift Simulator](/) you engage the restraint (the inside light turns green), open
+the door and deploy the leveler from the dock panel. Then you unload the inbound trailer and
+load the outbound one. If you enter an unrestrained trailer, the evaluator flags it, and the
+trailer creeps away from the dock each time you drive in, until the leveler lip drops.
+
+*For awareness and practice. Follow your site's dock procedures and equipment manuals.*
+
+Source: https://forklift-simulator.pages.dev/guides/loading-a-trailer-with-a-forklift/

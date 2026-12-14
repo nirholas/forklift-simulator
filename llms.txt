@@ -8,6 +8,16 @@
 - [Free drive](https://forklift-simulator.pages.dev/?mode=free): skip the paperwork and drive
 - [With an autonomous fleet](https://forklift-simulator.pages.dev/?mode=free&fleet=3)
 
+## Guides
+
+- [How to drive a forklift](https://forklift-simulator.pages.dev/guides/how-to-drive-a-forklift/): controls, LPG start-up, OSHA travel rules, shutdown
+- [Pre-shift inspection checklist](https://forklift-simulator.pages.dev/guides/forklift-pre-shift-inspection-checklist/): OSHA 1910.178(q)(7), visual and operational
+- [Changing a forklift propane tank](https://forklift-simulator.pages.dev/guides/how-to-change-a-forklift-propane-tank/): step by step with PPE, locating pin and leak check
+- [The stability triangle](https://forklift-simulator.pages.dev/guides/forklift-stability-triangle/): load centre, derate formula, why trucks tip
+- [Loading a semi trailer](https://forklift-simulator.pages.dev/guides/loading-a-trailer-with-a-forklift/): restraints, dock lights, levelers, 53 ft load patterns
+- [For AI agents](https://forklift-simulator.pages.dev/guides/forklift-simulator-for-ai-agents/): MCP server, fleet swarms, signed runs
+- [All guides as one Markdown file](https://forklift-simulator.pages.dev/llms-full.txt)
+
 ## For agents
 
 - MCP server: `npx -y @nirholas/forklift-simulator` (stdio). Tools: world_create, world_state, world_advance, world_delete, truck_controls, truck_command, truck_start, truck_goto, truck_pick_pallet, truck_place_pallet, operator_walk, operator_interact, fleet_spawn, fleet_dispatch, fleet_status, shift_report, run_sign, run_verify
