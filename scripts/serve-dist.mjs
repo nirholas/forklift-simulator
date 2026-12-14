@@ -3,7 +3,7 @@
 //   npm run build && node scripts/serve-dist.mjs [port]
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync, createReadStream } from 'node:fs';
-import { extname, join, normalize, resolve } from 'node:path';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 
 const root = resolve('dist');
 const port = Number(process.argv[2] || 4174);
@@ -50,7 +50,7 @@ createServer((req, res) => {
 	const path = decodeURIComponent(url.pathname);
 	// Path traversal guard: stay inside dist/.
 	const safe = normalize(join(root, path));
-	if (!safe.startsWith(root)) {
+	if (safe !== root && !safe.startsWith(root + sep)) {
 		res.writeHead(400).end('bad path');
 		return;
 	}
