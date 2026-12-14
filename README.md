@@ -161,10 +161,10 @@ Every input is recorded by tick. `run_sign` produces a run record (seed, setting
 
 ## Embed it
 
-`src/embed.js` mounts the full game into any element. The package isn't on npm yet; until it is, install it from GitHub:
+`src/embed.js` mounts the full game into any element. Install it from npm:
 
 ```sh
-npm install github:nirholas/forklift-simulator
+npm install @nirholas/forklift-simulator
 ```
 
 ```js
