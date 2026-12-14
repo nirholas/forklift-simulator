@@ -1,0 +1,15 @@
+name: Feature or realism request
+description: A truck, task, procedure, rule or agent capability you want
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should it do?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Real-world reference
+      description: For realism requests, link the spec sheet, operator manual or OSHA/ANSI clause. Truck numbers in this project come from published sources.

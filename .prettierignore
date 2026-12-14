@@ -1,0 +1,8 @@
+dist/
+node_modules/
+public/
+assets-raw/
+assets-catalog/
+package-lock.json
+docs/research/
+*.md

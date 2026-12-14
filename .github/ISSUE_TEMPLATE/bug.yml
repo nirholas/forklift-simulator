@@ -1,0 +1,32 @@
+name: Bug report
+description: Something in the game, the simulation or the MCP server doesn't work
+labels: [bug, triage]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: For the game, include the URL (with ?seed= and ?mode= if used). For MCP, the tool calls.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Browser / OS / GPU, or MCP client
+      placeholder: Chrome 140 on Windows 11, RTX 3060 / Claude Code 2.x
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Site footer, `npm ls @nirholas/forklift-simulator`, or `git rev-parse --short HEAD`
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output or MCP error text
+      render: text
