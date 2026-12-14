@@ -67,16 +67,19 @@ Type: app (game + static site) and library (embed + headless sim) with an MCP se
 - Telemetry/analytics → none added (owner decision, optional).
 - Dark mode → the UI is already dark.
 
+## Done 2026-12-14 (owner said "complete everything")
+- MIT licence (abb9a0d); LICENSE + ASSETS.md ship in the npm package.
+- npm: `@nirholas/forklift-simulator@0.1.0` published from abb9a0d after a packed-tarball smoke test (bin starts, 18 tools, world_create ok). Tag + GitHub release v0.1.0.
+- Live site redeployed from main: CSP + HSTS headers present, `/nope` → 404, guides, sitemap (8 URLs), llms.txt, security.txt, robots.txt → 200.
+- GitHub Discussions enabled.
+
 ## Awaiting owner
-- **Licence (blocking launch):** none exists. Recommendation: MIT for the code (matches three.js/noble; Rapier is Apache-2.0, compatible). Third-party assets keep their own licences (ASSETS.md). Add `LICENSE` and `"license": "MIT"` in package.json.
-- **Deploy current main** (live site is behind: no guides, touch, CSP, 404): `npm ci && npm run build && npx wrangler pages deploy dist --project-name forklift-simulator --branch main` with CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID from `~/.config/forklift-simulator/cloudflare.env`. After deploy, check: `curl -sI https://forklift-simulator.pages.dev/ | grep -i content-security` and `curl -s -o /dev/null -w '%{http_code}' https://forklift-simulator.pages.dev/nope` → 404.
-- **npm publish** `@nirholas/forklift-simulator` (needs npm login; `npm publish --access public --provenance` from CI is preferred). Unblocks `npx -y @nirholas/forklift-simulator` used by the plugin, Smithery and server.json.
-- **MCP Registry / Smithery / Glama / PulseMCP / mcp.so / awesome lists:** exact steps and entry text in `docs/launch/listings.md`.
-- **Launch posts:** drafts in `docs/launch/README.md`.
-- **GitHub Actions:** CI is committed, but Actions are billing-locked on this account (per earlier notes), so it won't run until billing is fixed.
+- **MCP Registry:** downloading `mcp-publisher` was blocked by this session's auto-mode safety check. Run: `mcp-publisher login github && mcp-publisher publish` in the repo (server.json is ready; npm package is live).
+- **Smithery / Glama / PulseMCP / mcp.so / awesome lists, launch posts:** need your accounts; entry text in `docs/launch/listings.md`, posts in `docs/launch/README.md`.
+- **GitHub Actions:** CI is committed, but Actions are billing-locked on this account (per earlier notes).
 - **Sketchfab models:** needs a Sketchfab API token (`SKETCHFAB_API_TOKEN=... node scripts/sketchfab-pull.mjs --category forklift`). 1,228 redistributable models catalogued in `assets-catalog/sketchfab.json`.
-- **Rotate the Cloudflare token** pasted in chat on 2026-12-13 once deploys move to CI.
-- **Repo settings:** enable Discussions; add the social preview image (public/og.jpg) under Settings → General.
+- **Rotate the Cloudflare token** pasted in chat on 2026-12-13 (dashboard → API Tokens → Roll), then update `~/.config/forklift-simulator/cloudflare.env`.
+- **Social preview image:** Settings → General → Social preview → upload `public/og.jpg` (no API for this).
 
 ## Notes
 - After a tag-out the spare FL-2 has a full cylinder, so the LPG objective completes once it starts. Deliberate: the change happens on the defective truck's shift, not the spare's.
