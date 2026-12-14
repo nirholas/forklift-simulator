@@ -2,6 +2,7 @@
   "name": "@nirholas/forklift-simulator",
   "version": "0.1.0",
   "description": "Forklift Simulator 3D: realistic browser forklift game with a headless physics core, an MCP server for AI agents, autonomous fleet swarms and post-quantum signed operator records.",
+  "license": "MIT",
   "type": "module",
   "main": "./src/embed.js",
   "exports": {
@@ -19,7 +20,9 @@
     "README.md",
     "AGENTS.md",
     "llms.txt",
-    "server.json"
+    "server.json",
+    "LICENSE",
+    "ASSETS.md"
   ],
   "mcpName": "io.github.nirholas/forklift-simulator",
   "scripts": {

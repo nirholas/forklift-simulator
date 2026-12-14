@@ -116,7 +116,7 @@ URL and "AI agents can drive it too".
 
 ## Launch checklist
 
-- [ ] Choose a licence (see `AGENT_LEDGER.md` → Awaiting owner)
+- [x] Choose a licence: MIT
 - [ ] Deploy the current `main` to Cloudflare Pages (command in the ledger)
 - [ ] Publish `@nirholas/forklift-simulator` to npm so `npx -y @nirholas/forklift-simulator` works
 - [ ] Re-record README screenshots after deploy

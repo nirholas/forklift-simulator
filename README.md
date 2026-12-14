@@ -257,4 +257,4 @@ docs/research/    sourced truck specs and operating procedures
 
 Built with [three.js](https://threejs.org/), [Rapier](https://rapier.rs/), [@noble/post-quantum](https://github.com/paulmillr/noble-post-quantum) and [Vite](https://vite.dev/). The props, textures and HDRI are CC0 assets from [Poly Haven](https://polyhaven.com/); [ASSETS.md](ASSETS.md) credits each one. The forklift model, the procedural textures and all the audio are original to this project.
 
-The code doesn't have a licence yet.
+The code is [MIT](LICENSE). Third-party assets keep their own licences, listed in [ASSETS.md](ASSETS.md).
