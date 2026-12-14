@@ -35,6 +35,13 @@ inputs always gives the same result.
 - Docks: engage the trailer restraint, open the door, deploy the leveler before entering a
   trailer. Unrestrained trailers creep away from the dock each time you drive in.
 
+## Defects and tag-out
+
+With `world_create({ defects: true })` a seed may hide a defect on FL-1 (cut tire, cracked
+fork heel, slack chains, hydraulic leak, leaking LPG coupler or dead horn). Inspection
+points and the horn check reveal it in `world_state.defects.found`. Don't drive it: climb
+down, key off, `operator_interact tagout:FL-1`, then inspect and use the spare FL-2.
+
 ## LPG cylinder change (interaction ids, in order)
 
 `ppe:gloves`, `ppe:glasses` at the PPE station, then at the back of FL-1:

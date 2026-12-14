@@ -124,6 +124,8 @@ export class Game {
 		this.mode = mode;
 		const settings = { ...(this.simSettings || {}) };
 		if (mode === 'free') settings.startFuel = 1;
+		// A real shift may hide a truck defect for the inspection to find.
+		settings.defects = mode === 'shift';
 		const sim = await Sim.create({ seed: this.opts.seed, settings });
 		if (mode === 'free') {
 			// Skip the paperwork: gear up, inspected, ready to go.
@@ -433,6 +435,7 @@ export class Game {
 				10,
 			);
 		else if (e.type === 'engine-stop' && e.reason === 'fuel') this.hud.toast('Engine stalled: fuel line is empty.', 'warn');
+		else if (e.type === 'defect-found') this.hud.toast(`DEFECT on ${e.truck}: ${e.label}. Climb down, key off, tag it out.`, 'bad', 8);
 		if (e.type === 'objective' && e.id === 'park' && !this.reported) this._finishShift();
 	}
 

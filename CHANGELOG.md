@@ -6,6 +6,8 @@ versions follow [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Seeded truck defects for the pre-shift inspection (shift mode; MCP `world_create({ defects: true })`) with a tag-out flow, a spare truck, and a `DEFECTIVE_TRUCK_OPERATED` rule (1910.178(p)(1)).
+- Six sourced forklift guides with Markdown mirrors, `llms-full.txt`, explicit AI-crawler robots policy, `/.well-known/security.txt`.
 - Touch controls for phones and tablets: a virtual stick, look-drag and cab buttons. Prompt
   rows can be tapped.
 - `world_delete` MCP tool (18 tools in total).

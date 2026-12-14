@@ -43,6 +43,26 @@ export class Tasks {
 		return true;
 	}
 
+	resetInspection() {
+		this.inspected.clear();
+		this.operational.clear();
+		this._steerSides = null;
+		this._lifted = false;
+		this.done.delete('inspect');
+	}
+
+	addTagOutObjective() {
+		if (this.objectives.some((o) => o.id === 'tagout')) return;
+		const d = this.sim.defect;
+		const i = this.objectives.findIndex((o) => o.id === 'inspect');
+		this.objectives.splice(i + 1, 0, {
+			id: 'tagout',
+			title: `Tag out ${d.truck}`,
+			detail: `${d.label}. Don't operate it: climb down, key off, then tag it out at the step and take the spare truck.`,
+			check: (s) => s.taggedOut.has(d.truck),
+		});
+	}
+
 	check(dt) {
 		void dt;
 		const sim = this.sim;
@@ -50,6 +70,8 @@ export class Tasks {
 		if (t && t.seated) {
 			const c = t.controls;
 			if (t.horn) this.operational.add('horn');
+			const d = sim.defect;
+			if (d && d.check === 'horn' && d.truck === t.id && t.controls.horn && !d.found) sim.discoverDefect();
 			if (t.lights) this.operational.add('lights');
 			if (c.brake > 0.6 && Math.abs(t.speed) > 0.3) this.operational.add('service-brake');
 			if (t.parkingBrake && t.engine === 'running' && t.direction !== 'N' && c.accelerator > 0.3) this.operational.add('parking-brake');

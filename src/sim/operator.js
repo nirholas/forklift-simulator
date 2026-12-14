@@ -132,6 +132,7 @@ export class Operator {
 		if (this.state !== 'foot') return { ok: false, message: 'You are not on foot.' };
 		if (this.carrying) return { ok: false, message: 'Put the cylinder down before climbing on.' };
 		if (truck.tipped) return { ok: false, message: 'The truck is on its side.' };
+		if (this.sim.taggedOut && this.sim.taggedOut.has(truck.id)) return { ok: false, message: `${truck.id} is tagged out of service.` };
 		if (Math.abs(truck.speed) > 0.2) return { ok: false, message: 'Never board a moving truck.' };
 		const e = truck.entryPointWorld();
 		const d = dist2d(e.x, e.z, this.position.x, this.position.z);

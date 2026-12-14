@@ -6,6 +6,7 @@ import { DEG, dist2d } from './math.js';
 import { deratedCapacityKg } from './specs.js';
 
 export const RULES = Object.freeze({
+	DEFECTIVE_TRUCK_OPERATED: { label: 'Operated a truck with a known defect instead of tagging it out', points: 15, ref: '1910.178(p)(1)' },
 	NO_INSPECTION: { label: 'Operated the truck before the pre-shift inspection', points: 10, ref: '1910.178(q)(7)' },
 	NO_SEATBELT_TRAVEL: { label: 'Travelled without the seatbelt fastened', points: 10, ref: 'ANSI B56.1 / manufacturer manual' },
 	SPEEDING: { label: 'Exceeded the posted speed limit', points: 5, ref: '1910.178(n)(8)' },
@@ -89,6 +90,8 @@ export class Safety {
 		if (truck.horn) this.lastHorn = sim.time;
 
 		if (truck.seated && moving) {
+			const d = sim.defect;
+			if (d && d.found && d.truck === truck.id) this.flag('DEFECTIVE_TRUCK_OPERATED', { defect: d.id });
 			if (!truck.seatbelt) this.flag('NO_SEATBELT_TRAVEL');
 			if (this.inspectionNeeded && sim.tasks && !sim.tasks.inspectionDone() && truck.odometer > 3) {
 				this.flag('NO_INSPECTION');

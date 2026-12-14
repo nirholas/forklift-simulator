@@ -46,9 +46,9 @@ let VERIFIER = null;
 const verifier = () => (VERIFIER ||= verifierKey());
 
 // ---- worlds ------------------------------------------------------------------
-async function createWorld({ seed = 1, fleet = 0, startFuel, pedestrians = true, freeMode = false } = {}) {
+async function createWorld({ seed = 1, fleet = 0, startFuel, pedestrians = true, freeMode = false, defects = false } = {}) {
 	if (worlds.size >= MAX_WORLDS) throw new McpError(INVALID_PARAMS, `At most ${MAX_WORLDS} worlds at once: delete one with world_delete first.`);
-	const settings = { pedestrians };
+	const settings = { pedestrians, defects };
 	if (startFuel !== undefined) settings.startFuel = startFuel;
 	const sim = await Sim.create({ seed, settings });
 	record(sim);
@@ -180,6 +180,7 @@ const tools = [
 				startFuel: { type: 'number', minimum: 0, maximum: 1, description: 'LPG cylinder fill on FL-1 (default 0.035: needs changing).' },
 				pedestrians: { type: 'boolean', default: true },
 				freeMode: { type: 'boolean', default: false, description: 'Skip PPE and inspection objectives.' },
+				defects: { type: 'boolean', default: false, description: 'Seed a hidden defect on FL-1 that the inspection must find (tag it out with operator_interact tagout:FL-1).' },
 			},
 			additionalProperties: false,
 		},

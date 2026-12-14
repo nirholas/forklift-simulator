@@ -443,7 +443,8 @@ export class Forklift {
 		}
 		v.updateVehicle(dt, undefined, groups(GROUP.TRUCK, GROUP.STATIC | GROUP.TRAILER));
 
-		this.horn = !!c.horn && this.key !== 'off';
+		const hornDead = sim.defect && sim.defect.id === 'horn-dead' && sim.defect.truck === this.id;
+		this.horn = !!c.horn && this.key !== 'off' && !hornDead;
 		this.backupAlarm = s.backupAlarm && running && this.direction === 'R';
 	}
 

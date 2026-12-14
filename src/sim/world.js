@@ -11,6 +11,7 @@ import { Operator } from './operator.js';
 import { LpgSystem } from './lpg.js';
 import { Safety } from './safety.js';
 import { INSPECTION_POINTS, Tasks } from './tasks.js';
+import { DEFECTS, seedDefect } from './defects.js';
 import { dist2d, quatFromYaw, rotate } from './math.js';
 
 export const DT = 1 / 120;
@@ -22,6 +23,8 @@ const DEFAULT_SETTINGS = Object.freeze({
 	fuelBurnScale: 1,
 	startFuel: 0.035,
 	pedestrians: true,
+	defects: false, // seed a hidden defect on FL-1 for the inspection to find
+	forceDefect: null, // a DEFECTS id, for tests and scenarios
 });
 
 export class Sim {
@@ -61,6 +64,10 @@ export class Sim {
 
 		this.operator = new Operator(this, { position: [37.2, 0, 14.2], yaw: Math.PI * 0.85 });
 		this.tasks = new Tasks(this);
+		this.taggedOut = new Set();
+		this.defect = null;
+		const defectId = this.settings.forceDefect || (this.settings.defects ? seedDefect(seed) : null);
+		if (defectId && DEFECTS[defectId]) this.defect = { id: defectId, ...DEFECTS[defectId], truck: truck.id, found: false };
 		this.pedestrians = this.settings.pedestrians ? makePedestrians(this.layout) : [];
 		this.fleet = null;
 		this.pilots = []; // extra autopilots (MCP high-level tools, scripts)
@@ -219,6 +226,35 @@ export class Sim {
 		if (this.recorder) this.recorder.setup = this.setup;
 	}
 
+	discoverDefect() {
+		if (!this.defect || this.defect.found) return;
+		this.defect.found = true;
+		this.emit('defect-found', { truck: this.defect.truck, label: this.defect.label });
+		this.tasks.addTagOutObjective();
+	}
+
+	/** Take a truck out of service; the operator switches to the spare in bay P2. */
+	tagOut(truckId) {
+		const t = this.trucks.get(truckId);
+		if (!t) return { ok: false, message: 'No such truck.' };
+		if (this.operator.truck === t) return { ok: false, message: 'Climb down first.' };
+		if (t.engine === 'running') return { ok: false, message: 'Shut the engine off before tagging the truck out.' };
+		this.taggedOut.add(truckId);
+		let spare = this.trucks.get('FL-2');
+		if (!spare) {
+			const p2 = this.layout.parking[1];
+			spare = this.addTruck({ id: 'FL-2', spec: t.spec, position: p2.position, yaw: p2.yaw });
+			this.lpg.mountInitial(spare, 1);
+		}
+		if (this.playerTruckId === truckId) {
+			this.playerTruckId = spare.id;
+			this.tasks.resetInspection();
+			this.safety.inspectionNeeded = true;
+		}
+		this.emit('tagged-out', { truck: truckId, spare: spare.id });
+		return { ok: true, message: `${truckId} tagged out and reported. The spare, ${spare.id}, is in bay P2: inspect it before use.` };
+	}
+
 	get playerTruck() {
 		return this.trucks.get(this.playerTruckId);
 	}
@@ -332,7 +368,10 @@ export class Sim {
 		for (const t of this.trucks.values()) {
 			if (t.autonomous) continue;
 			const e = t.entryPointWorld();
-			if (near(e.x, e.z, 1.5)) add(`mount:${t.id}`, `Climb onto ${t.id}`, e, () => op.mount(t), 'truck');
+			if (near(e.x, e.z, 1.5) && !this.taggedOut.has(t.id)) add(`mount:${t.id}`, `Climb onto ${t.id}`, e, () => op.mount(t), 'truck');
+			if (near(e.x, e.z, 1.8) && this.defect && this.defect.found && this.defect.truck === t.id && !this.taggedOut.has(t.id)) {
+				add(`tagout:${t.id}`, `Tag ${t.id} out of service and report the defect`, e, () => this.tagOut(t.id), 'truck');
+			}
 			if (t.id === this.playerTruckId) {
 				const inspecting = !this.tasks.done.has('inspect');
 				for (const ip of inspecting ? INSPECTION_POINTS : []) {
@@ -344,6 +383,11 @@ export class Sim {
 							w,
 							() => {
 								this.tasks.markInspected(ip.id);
+								const d = this.defect;
+								if (d && d.truck === t.id && d.point === ip.id) {
+									this.discoverDefect();
+									return { ok: true, message: `DEFECT: ${d.label}. Do not operate this truck: tag it out of service (1910.178(p)(1)).` };
+								}
 								return { ok: true, message: `Checked: ${ip.label}. OK.` };
 							},
 							'inspect',
@@ -640,6 +684,8 @@ export class Sim {
 			pedestrians: this.pedestrians.map((p) => ({ id: p.id, position: [p.x, 0, p.z], yaw: p.yaw, walking: p.walking })),
 			interactables: this.interactables().map((i) => ({ id: i.id, label: i.label, group: i.group, distance: Math.round(i.d * 100) / 100 })),
 			fleet: this.fleet ? this.fleet.snapshot() : null,
+			// Only what the operator knows: an undiscovered defect stays hidden.
+			defects: { found: this.defect && this.defect.found ? { truck: this.defect.truck, label: this.defect.label } : null, taggedOut: [...this.taggedOut] },
 		};
 	}
 }
