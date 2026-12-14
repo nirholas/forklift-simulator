@@ -514,6 +514,8 @@ export class Forklift {
 			}
 			if (touching) {
 				carried.add(pal.id);
+				pal.lastCarrier = this.id;
+				pal.lastCarriedAt = sim.time;
 				mass += pal.massKg;
 				// Load centre as the data plate means it: along the forks, from the
 				// fork face to the load's centre of gravity.

@@ -14,6 +14,7 @@ import { INSPECTION_POINTS, Tasks } from './tasks.js';
 import { dist2d, quatFromYaw, rotate } from './math.js';
 
 export const DT = 1 / 120;
+const DROP_BLAME_SECONDS = 8;
 
 const DEFAULT_SETTINGS = Object.freeze({
 	steerAutoCenter: true,
@@ -565,8 +566,12 @@ export class Sim {
 			if (v.y < -2.2) p.falling = true;
 			if ((p.falling && Math.abs(v.y) < 0.3) || (up.y < 0.6 && !p.dropped)) {
 				if (!p.dropped || p.falling) {
-					this.safety.flag('DROPPED_LOAD', { pallet: p.id });
-					this.emit('pallet-drop', { pallet: p.id });
+					// Only the operator's own handling counts against their score: the
+					// load must have been on FL-1's forks within the last few seconds.
+					if (p.lastCarrier === this.playerTruckId && this.time - (p.lastCarriedAt ?? -1e9) < DROP_BLAME_SECONDS) {
+						this.safety.flag('DROPPED_LOAD', { pallet: p.id });
+					}
+					this.emit('pallet-drop', { pallet: p.id, by: p.lastCarrier || null });
 				}
 				p.falling = false;
 				if (up.y < 0.6) p.dropped = true;

@@ -56,7 +56,7 @@ export function verify(doc) {
 	const hash = hashRecord(doc.record);
 	if (hash !== doc.hash) return { ok: false, reason: 'hash mismatch', results: [] };
 	const results = (doc.signatures || []).map((s) => {
-		let ok = false;
+		let ok;
 		try {
 			ok = ml_dsa65.verify(unb64(s.signature), hexToBytes(hash), hexToBytes(s.publicKey), { context: CONTEXT });
 		} catch {

@@ -383,11 +383,8 @@ export class WarehouseView {
 				door.add(sg);
 				sections.push(sg);
 			}
-			if (true) {
-				// Vision window in section 4.
-				const win = box(1.2, 0.3, 0.06, M.glass, 0, secH * 3.5, -0.15);
-				sections[3].add(win);
-			}
+			// Vision window in section 4.
+			sections[3].add(box(1.2, 0.3, 0.06, M.glass, 0, secH * 3.5, -0.15));
 			g.add(door);
 			// Dock seal pads and bumpers outside.
 			for (const s of [-1, 1]) {

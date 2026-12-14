@@ -62,9 +62,37 @@ export function outcome(sim) {
 }
 const round = (v) => Math.round(v * 100) / 100;
 
+/** Limits for replaying records from untrusted sources (a verifier service). */
+export const REPLAY_LIMITS = Object.freeze({
+	maxTicks: 120 * 60 * 60 * 3, // three hours of simulated time
+	maxInputs: 2_000_000,
+	maxSeed: 1_000_000,
+});
+
+/** Throws a descriptive Error if a record is malformed or exceeds the limits. */
+export function validateRecord(rec, limits = REPLAY_LIMITS) {
+	if (!rec || typeof rec !== 'object') throw new Error('record must be an object');
+	if (rec.game !== 'forklift-simulator' || rec.v !== 1) throw new Error('not a forklift-simulator v1 record');
+	if (!Number.isInteger(rec.seed) || rec.seed < 1 || rec.seed > limits.maxSeed) throw new Error('seed out of range');
+	if (!Number.isInteger(rec.endTick) || rec.endTick < 0 || rec.endTick > limits.maxTicks) throw new Error(`endTick must be an integer in 0..${limits.maxTicks}`);
+	if (!Array.isArray(rec.inputs) || rec.inputs.length > limits.maxInputs) throw new Error(`inputs must be an array of at most ${limits.maxInputs}`);
+	if (rec.settings !== undefined && (typeof rec.settings !== 'object' || rec.settings === null || Array.isArray(rec.settings))) throw new Error('settings must be an object');
+	const kinds = new Set(['c', 'w', 'l', 'x']);
+	let last = 0;
+	for (const ev of rec.inputs) {
+		if (!Array.isArray(ev) || !Number.isInteger(ev[0]) || !kinds.has(ev[1])) throw new Error('malformed input event');
+		if (ev[0] < last) throw new Error('input events out of order');
+		last = ev[0];
+	}
+	return true;
+}
+
 /** Re-run a recording headlessly and return its outcome. */
-export async function replay(rec, { onProgress } = {}) {
-	const sim = await Sim.create({ seed: rec.seed, settings: rec.settings });
+export async function replay(rec, { onProgress, limits = REPLAY_LIMITS } = {}) {
+	validateRecord(rec, limits);
+	const settings = { ...(rec.settings || {}) };
+	for (const k of Object.keys(settings)) if (k === '__proto__' || k === 'constructor' || k === 'prototype') delete settings[k];
+	const sim = await Sim.create({ seed: rec.seed, settings });
 	if ((rec.setup || []).includes('free')) sim.applyFreeMode();
 	let i = 0;
 	const inputs = rec.inputs;

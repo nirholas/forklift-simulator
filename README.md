@@ -126,11 +126,11 @@ Or add it to any MCP client config:
 }
 ```
 
-**17 tools**
+**18 tools**
 
 | Group | Tools |
 |---|---|
-| World | `world_create`, `world_state`, `world_advance` |
+| World | `world_create`, `world_state`, `world_advance`, `world_delete` |
 | Truck, by hand | `truck_controls` (pedals, steering, levers), `truck_command` (key, direction, seatbelt, parking brake, lights, mount) |
 | Truck, autopilot | `truck_start`, `truck_goto`, `truck_pick_pallet`, `truck_place_pallet` |
 | On foot | `operator_walk`, `operator_interact` (inspection points, LPG valve and coupler, PPE, dock controls) |

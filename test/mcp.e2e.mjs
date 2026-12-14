@@ -8,16 +8,19 @@ const server = fileURLToPath(new URL('../mcp/server.mjs', import.meta.url));
 const transport = new StdioClientTransport({ command: process.execPath, args: [server], env: { ...process.env, FORKLIFT_VERIFIER_SEED: '11'.repeat(32) }, stderr: 'inherit' });
 const c = new Client({ name: 'forklift-e2e', version: '1' });
 await c.connect(transport);
+// Physics-heavy tools can take minutes on a loaded machine: no 60 s client timeout.
+const callTool = c.callTool.bind(c);
+c.callTool = (params) => callTool(params, undefined, { timeout: 900000 });
 const json = (r) => JSON.parse(r.content[0].text);
 const { tools } = await c.listTools();
 console.log('tools', tools.length, tools.map((t) => t.name).join(','));
-assert.ok(tools.length >= 16);
+assert.ok(tools.length >= 18);
 const w = json(await c.callTool({ name: 'world_create', arguments: { seed: 3, freeMode: true, startFuel: 1, pedestrians: false } }));
 console.log('world', w.world, 'objectives', w.objectives.length);
 const start = json(await c.callTool({ name: 'truck_start', arguments: { world: w.world } }));
 console.log('start', start.ok, start.steps.join(' | '));
 assert.equal(start.ok, true);
-const drive = json(await c.callTool({ name: 'truck_controls', arguments: { world: w.world, accelerator: 0.4, seconds: 0 } }));
+await c.callTool({ name: 'truck_controls', arguments: { world: w.world, accelerator: 0.4, seconds: 0 } });
 await c.callTool({ name: 'truck_command', arguments: { world: w.world, name: 'direction', direction: 'F' } });
 const moved = json(await c.callTool({ name: 'truck_controls', arguments: { world: w.world, accelerator: 0.4, seconds: 2 } }));
 console.log('speed after 2 s', moved.truck.speedKmh, 'km/h');
@@ -33,6 +36,11 @@ const ver = json(await c.callTool({ name: 'run_verify', arguments: { document: J
 console.log('verify', ver.signaturesValid, 'replay match', ver.replay.match, 'countersigned', !!ver.countersigned);
 assert.equal(ver.signaturesValid, true);
 assert.equal(ver.replay.match, true);
+// Hardening (ledger A1/A5): oversized records are refused; worlds can be freed.
+const bad = await c.callTool({ name: 'run_verify', arguments: { document: JSON.stringify({ ...doc, record: { ...doc.record, endTick: 1e12 } }), replay: true } });
+assert.ok(bad.isError && /endTick/.test(bad.content[0].text), 'unbounded record refused');
+const del = json(await c.callTool({ name: 'world_delete', arguments: { world: w.world } }));
+assert.equal(del.deleted, true);
 const res = await c.listResources();
 console.log('resources', res.resources.map((r) => r.uri).join(','));
 const rules = await c.readResource({ uri: 'forklift://rules' });

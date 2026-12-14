@@ -77,7 +77,7 @@ export class Safety {
 	}
 
 	/** Continuous checks, once per step for the operator's truck. */
-	check(dt) {
+	check() {
 		const sim = this.sim;
 		const truck = sim.playerTruck;
 		if (!truck) return;

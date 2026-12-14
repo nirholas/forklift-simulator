@@ -31,7 +31,6 @@ export class PalletsView {
 		scene.add(this.palletMesh);
 
 		// Load meshes per type, unit height (scaled per instance).
-		const unitBox = new THREE.BoxGeometry(P.length * 0.96, 1, P.width * 0.96).translate(0, 0.5, 0);
 		const drums = mergeGeometries(
 			[-1, 1].flatMap((sx) => [-1, 1].map((sz) => new THREE.CylinderGeometry(0.28, 0.28, 1, 20).translate(sx * 0.3, 0.5, sz * 0.25))),
 		);

@@ -1,6 +1,6 @@
 // Pull CC0 assets from Poly Haven (no account needed) and optimise them for the web.
 //   node scripts/polyhaven-pull.mjs
-import { mkdirSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const HDRIS = [['empty_warehouse_01', '1k']];

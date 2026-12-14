@@ -10,7 +10,7 @@
 
 ## For agents
 
-- MCP server: `npx -y @nirholas/forklift-simulator` (stdio). Tools: world_create, world_state, world_advance, truck_controls, truck_command, truck_start, truck_goto, truck_pick_pallet, truck_place_pallet, operator_walk, operator_interact, fleet_spawn, fleet_dispatch, fleet_status, shift_report, run_sign, run_verify
+- MCP server: `npx -y @nirholas/forklift-simulator` (stdio). Tools: world_create, world_state, world_advance, world_delete, truck_controls, truck_command, truck_start, truck_goto, truck_pick_pallet, truck_place_pallet, operator_walk, operator_interact, fleet_spawn, fleet_dispatch, fleet_status, shift_report, run_sign, run_verify
 - In the browser: WebMCP tools (forklift_state, forklift_controls, forklift_command, forklift_walk), `window.forkliftSimulator`, and a postMessage RPC for embedding hosts
 - [Skill: operating the simulator](https://github.com/nirholas/forklift-simulator/blob/main/plugins/forklift-simulator/skills/operate-forklift-simulator/SKILL.md)
 - [AGENTS.md](https://github.com/nirholas/forklift-simulator/blob/main/AGENTS.md)

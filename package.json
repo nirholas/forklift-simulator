@@ -26,7 +26,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test test/sim.test.mjs",
+    "test": "node --test test/sim.test.mjs test/hardening.test.mjs",
     "test:fleet": "node --test test/fleet.test.mjs",
     "test:e2e": "node test/mcp.e2e.mjs",
     "test:all": "node --test test/ && node test/mcp.e2e.mjs",
@@ -59,8 +59,12 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@gltf-transform/cli": "^4.5.1",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
     "vite": "^8.4.2"
   },
   "overrides": {

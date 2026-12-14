@@ -15,13 +15,15 @@ import { createServer, McpError, INVALID_PARAMS } from './protocol.mjs';
 import { Sim } from '../src/sim/world.js';
 import { Fleet } from '../src/sim/fleet.js';
 import { Autopilot } from '../src/sim/autopilot.js';
-import { record, replay, outcome } from '../src/sim/replay.js';
+import { record, replay, outcome, validateRecord } from '../src/sim/replay.js';
 import { RULES } from '../src/sim/safety.js';
 import { TRUCKS, deratedCapacityKg } from '../src/sim/specs.js';
 import { keypair, sign, verify, hashRecord } from '../src/pq/record.js';
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const MAX_ADVANCE = 600; // seconds of sim time per call
+const MAX_WORLDS = 8; // each world holds a full Rapier simulation
+const MAX_DOCUMENT_BYTES = 16 * 1024 * 1024;
 const worlds = new Map();
 let worldSeq = 0;
 
@@ -45,6 +47,7 @@ const verifier = () => (VERIFIER ||= verifierKey());
 
 // ---- worlds ------------------------------------------------------------------
 async function createWorld({ seed = 1, fleet = 0, startFuel, pedestrians = true, freeMode = false } = {}) {
+	if (worlds.size >= MAX_WORLDS) throw new McpError(INVALID_PARAMS, `At most ${MAX_WORLDS} worlds at once: delete one with world_delete first.`);
 	const settings = { pedestrians };
 	if (startFuel !== undefined) settings.startFuel = startFuel;
 	const sim = await Sim.create({ seed, settings });
@@ -194,6 +197,24 @@ const tools = [
 			const w = await getWorld(a.world);
 			advance(w, a.seconds);
 			return ok({ ...summary(w), events: messagesSince(w) });
+		},
+	},
+	{
+		name: 'world_delete',
+		title: 'Delete a world',
+		description: `Free a world and its physics. The server keeps at most ${MAX_WORLDS} worlds at once.`,
+		inputSchema: { type: 'object', required: ['world'], properties: { world: { type: 'string' } }, additionalProperties: false },
+		annotations: { destructiveHint: true, idempotentHint: true, openWorldHint: false },
+		handler: async (a) => {
+			const w = worlds.get(a.world);
+			if (!w) return ok({ deleted: false, reason: 'no such world' });
+			worlds.delete(a.world);
+			try {
+				w.sim.world.free();
+			} catch {
+				/* already freed */
+			}
+			return ok({ deleted: true, remaining: [...worlds.keys()] });
 		},
 	},
 	{
@@ -462,11 +483,18 @@ const tools = [
 		inputSchema: { type: 'object', required: ['document'], properties: { document: { type: 'string', description: 'The signed run document as JSON text.' }, replay: { type: 'boolean', default: false } }, additionalProperties: false },
 		annotations: { readOnlyHint: false, openWorldHint: false },
 		handler: async (a) => {
+			if (Buffer.byteLength(a.document) > MAX_DOCUMENT_BYTES) throw new McpError(INVALID_PARAMS, `document larger than ${MAX_DOCUMENT_BYTES} bytes`);
 			let doc;
 			try {
 				doc = JSON.parse(a.document);
 			} catch {
 				throw new McpError(INVALID_PARAMS, 'document is not valid JSON');
+			}
+			if (!doc || typeof doc !== 'object' || !doc.record || !Array.isArray(doc.signatures)) throw new McpError(INVALID_PARAMS, 'document must have a record and a signatures array');
+			try {
+				validateRecord(doc.record);
+			} catch (err) {
+				throw new McpError(INVALID_PARAMS, `invalid record: ${err.message}`);
 			}
 			const sig = verify(doc);
 			const res = { signaturesValid: sig.ok, signatures: sig.results, hash: hashRecord(doc.record) };
@@ -621,4 +649,9 @@ const server = createServer({
 	prompts,
 });
 
+// A client that disconnects mid-write closes our stdout: exit quietly instead of crashing.
+process.stdout.on('error', (err) => {
+	if (err && err.code === 'EPIPE') process.exit(0);
+	throw err;
+});
 server.listen();
