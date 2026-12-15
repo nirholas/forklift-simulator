@@ -240,4 +240,18 @@ export default {
 	'viol.LPG_STORED_VALVE_OPEN': 'Flasche mit offenem Ventil eingelagert',
 	'viol.LPG_PARTIAL_IN_FULL': 'Angebrochene Flasche ins Fach VOLL zurückgestellt',
 	'viol.PASSENGER': 'Mitfahrer befördert',
+
+	'axles.title': '{trailer} · Achslasten (geschätzt)',
+	'axles.kingpin': 'Königszapfen',
+	'axles.tandem': 'Tandemachse',
+	'axles.cargo': '{n} Paletten · {weight}',
+	'axles.split': 'vorn {front} % / hinten {rear} %',
+	'axles.left': 'Links',
+	'axles.right': 'Rechts',
+	'axles.next': 'Nächste Palette: Reihe {row}, {side}',
+	'axles.gap': 'Lücke in der Ladung: zuerst Reihe {row}, {side} füllen',
+	'axles.full': 'Auflieger voll',
+	'axles.over': 'Achslast überschritten: Paletten abladen und Last verteilen',
+	'axles.leftHeavy': 'Linke Seite zu schwer.',
+	'axles.rightHeavy': 'Rechte Seite zu schwer.',
 };

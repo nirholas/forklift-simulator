@@ -240,4 +240,18 @@ export default {
 	'viol.LPG_STORED_VALVE_OPEN': 'A rangé une bouteille robinet ouvert',
 	'viol.LPG_PARTIAL_IN_FULL': 'A remis une bouteille entamée dans le casier PLEINES',
 	'viol.PASSENGER': 'A transporté un passager',
+
+	'axles.title': '{trailer} · charges par essieu (est.)',
+	'axles.kingpin': 'Pivot',
+	'axles.tandem': 'Tandem',
+	'axles.cargo': '{n} palettes · {weight}',
+	'axles.split': 'avant {front} % / arrière {rear} %',
+	'axles.left': 'Gauche',
+	'axles.right': 'Droite',
+	'axles.next': 'Palette suivante : rangée {row}, {side}',
+	'axles.gap': 'Trou dans le chargement : remplissez d’abord la rangée {row}, {side}',
+	'axles.full': 'Remorque pleine',
+	'axles.over': 'Au-dessus de la limite par essieu : déchargez et répartissez',
+	'axles.leftHeavy': 'Côté gauche trop lourd.',
+	'axles.rightHeavy': 'Côté droit trop lourd.',
 };

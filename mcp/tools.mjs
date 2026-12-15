@@ -150,6 +150,8 @@ export function createForklift({ verifier, limits: lim = {} } = {}) {
 			trucks: [...sim.trucks.values()].map((t) => truckBrief(t, sim)),
 			objectives: snap.tasks.objectives.map((o) => ({ id: o.id, title: o.title, done: o.done, progress: o.progress })),
 			docks: snap.docks,
+			// Estimated kingpin / tandem loads per trailer and where the next pallet should go (src/sim/axles.js).
+			trailers: snap.trailers.map((t) => ({ id: t.id, dock: t.dock, creep: t.creep, axles: t.axles })),
 			interactables: snap.interactables,
 			fleet: snap.fleet && snap.fleet.bots.length ? snap.fleet : null,
 		};

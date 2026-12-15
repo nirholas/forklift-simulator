@@ -156,6 +156,48 @@ kbd {
 	color: #34c759;
 }
 
+/* Trailer axle loads (estimates) while loading or unloading. */
+.fs-axles {
+	position: absolute;
+	top: 12px;
+	left: calc(min(340px, 42vw) + 24px);
+	width: min(330px, 40vw);
+	background: rgba(10, 12, 16, 0.72);
+	border-radius: 10px;
+	padding: 10px 12px;
+	font-size: 12.5px;
+	backdrop-filter: blur(6px);
+}
+.fs-axles h4 {
+	margin: 0 0 6px;
+	font-size: 12px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: #9aa4b2;
+}
+.fs-axrow {
+	display: grid;
+	grid-template-columns: 5.5em 1fr auto;
+	gap: 8px;
+	align-items: center;
+	margin: 3px 0;
+}
+.fs-axrow .fs-bar {
+	width: auto;
+}
+.fs-axsub {
+	color: #c3cad5;
+	margin-top: 4px;
+}
+.fs-axhint {
+	margin-top: 6px;
+	font-weight: 600;
+	color: #34c759;
+}
+.fs-axhint.fs-bad {
+	color: #ffb020;
+}
+
 .fs-prompt {
 	position: absolute;
 	left: 50%;
@@ -536,5 +578,10 @@ kbd {
 	.fs-tbtn {
 		width: 46px;
 		height: 46px;
+	}
+}
+@media (max-width: 720px) {
+	.fs-touch-mode .fs-axles {
+		display: none !important;
 	}
 }

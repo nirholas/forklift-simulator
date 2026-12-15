@@ -238,4 +238,18 @@ export default {
 	'viol.LPG_STORED_VALVE_OPEN': '瓶阀开启时存放钢瓶',
 	'viol.LPG_PARTIAL_IN_FULL': '把用过一部分的钢瓶放回"满瓶"架',
 	'viol.PASSENGER': '搭载乘客',
+
+	'axles.title': '{trailer} · 轴荷（估算）',
+	'axles.kingpin': '牵引销',
+	'axles.tandem': '后双轴',
+	'axles.cargo': '{n} 个托盘 · {weight}',
+	'axles.split': '前 {front}% / 后 {rear}%',
+	'axles.left': '左侧',
+	'axles.right': '右侧',
+	'axles.next': '下一个托盘：第 {row} 排，{side}',
+	'axles.gap': '货物中有空位：先填第 {row} 排，{side}',
+	'axles.full': '挂车已满',
+	'axles.over': '超过轴荷限值：卸下托盘并重新分布',
+	'axles.leftHeavy': '左侧偏重。',
+	'axles.rightHeavy': '右侧偏重。',
 };

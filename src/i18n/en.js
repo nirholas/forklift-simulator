@@ -242,4 +242,18 @@ export default {
 	'viol.LPG_STORED_VALVE_OPEN': 'Stored a cylinder with the valve open',
 	'viol.LPG_PARTIAL_IN_FULL': 'Returned a partly used cylinder to the FULL rack',
 	'viol.PASSENGER': 'Carried a passenger',
+
+	'axles.title': '{trailer} · axle loads (est.)',
+	'axles.kingpin': 'Kingpin',
+	'axles.tandem': 'Tandem',
+	'axles.cargo': '{n} pallets · {weight}',
+	'axles.split': 'front {front}% / rear {rear}%',
+	'axles.left': 'Left',
+	'axles.right': 'Right',
+	'axles.next': 'Next pallet: row {row}, {side}',
+	'axles.gap': 'Gap in the load: fill row {row}, {side} first',
+	'axles.full': 'Trailer full',
+	'axles.over': 'Over the axle limit: take pallets off and spread the load',
+	'axles.leftHeavy': 'Left side heavy.',
+	'axles.rightHeavy': 'Right side heavy.',
 };

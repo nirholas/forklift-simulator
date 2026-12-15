@@ -240,4 +240,18 @@ export default {
 	'viol.LPG_STORED_VALVE_OPEN': 'Guardou um cilindro com a válvula aberta',
 	'viol.LPG_PARTIAL_IN_FULL': 'Devolveu um cilindro parcialmente usado à prateleira de CHEIOS',
 	'viol.PASSENGER': 'Transportou um passageiro',
+
+	'axles.title': '{trailer} · carga por eixo (est.)',
+	'axles.kingpin': 'Pino-rei',
+	'axles.tandem': 'Tandem',
+	'axles.cargo': '{n} paletes · {weight}',
+	'axles.split': 'frente {front}% / traseira {rear}%',
+	'axles.left': 'Esquerda',
+	'axles.right': 'Direita',
+	'axles.next': 'Próximo palete: fileira {row}, {side}',
+	'axles.gap': 'Vão na carga: preencha antes a fileira {row}, {side}',
+	'axles.full': 'Carreta cheia',
+	'axles.over': 'Acima do limite por eixo: retire paletes e distribua a carga',
+	'axles.leftHeavy': 'Lado esquerdo pesado.',
+	'axles.rightHeavy': 'Lado direito pesado.',
 };

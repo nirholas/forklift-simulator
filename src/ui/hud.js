@@ -32,6 +32,9 @@ export class Hud {
 		this.el.appendChild(this.tasks);
 		this.checklist = h('div', 'fs-checklist fs-hidden');
 		this.el.appendChild(this.checklist);
+		this.axles = h('div', 'fs-axles fs-hidden');
+		this.axles.setAttribute('role', 'status');
+		this.el.appendChild(this.axles);
 
 		this.top = h('div', 'fs-top');
 		this.el.appendChild(this.top);
@@ -90,6 +93,7 @@ export class Hud {
 		this._buildHelp();
 		this.lastTasksJson = '';
 		this.lastCheckJson = '';
+		this.lastAxlesHtml = '';
 	}
 
 	showMenu(kind, { keepHidden = false } = {}) {
@@ -247,6 +251,7 @@ export class Hud {
 				)
 				.join('')}`;
 		}
+		this._updateAxles(snap, truck, seated);
 		// Pre-shift checklist while the inspection objective is current.
 		const insp = snap.tasks.objectives.find((o) => o.id === 'inspect');
 		const showCheck = insp && !insp.done && (onFoot || seated);
@@ -258,6 +263,56 @@ export class Hud {
 				const item = (p) => `<div class="${p.done ? 'fs-done' : ''}">${p.done ? '☑' : '☐'} ${esc(hasKey(`check.${p.id}`) ? t(`check.${p.id}`) : p.label)}</div>`;
 				this.checklist.innerHTML = `<h4>${esc(t('checklist.header', { truck: 'FL-1' }))}</h4><div class="fs-cols2"><div><b>${esc(t('checklist.visual'))}</b>${snap.tasks.inspectionPoints.map(item).join('')}</div><div><b>${esc(t('checklist.operational'))}</b>${snap.tasks.operationalChecks.map(item).join('')}</div></div>`;
 			}
+		}
+	}
+
+	/** Trailer the seated player is working: inside it, or on the dock in front of its open door. */
+	_workTrailer(snap, truck) {
+		const p = truck.position;
+		for (const tr of snap.trailers || []) {
+			if (!tr.axles || tr.x === undefined) continue;
+			const dock = (snap.docks || []).find((d) => d.id === tr.dock);
+			if (!dock || !dock.doorOpen) continue;
+			if (Math.abs(p[0] - tr.x) < 2.2 && p[2] >= tr.frontZ && p[2] <= tr.rearZ + 7) return tr;
+		}
+		return null;
+	}
+
+	/** Estimated axle loads and the next-pallet hint while loading or unloading a trailer. */
+	_updateAxles(snap, truck, seated) {
+		const tr = seated && truck && truck.position ? this._workTrailer(snap, truck) : null;
+		this.axles.classList.toggle('fs-hidden', !tr);
+		if (!tr) return;
+		const a = tr.axles;
+		const imp = this.units === 'imperial';
+		const w = (kg) => (imp ? `${Math.round(kg / 0.45359237).toLocaleString()} lb` : `${Math.round(kg).toLocaleString()} kg`);
+		const side = (s) => t(s === 'left' ? 'axles.left' : 'axles.right').toLowerCase();
+		const bar = (kg, limit) =>
+			`<i class="fs-bar"><em style="width:${Math.max(2, Math.min(100, Math.round((kg / limit) * 100)))}%;background:${kg > limit ? '#ff3b30' : kg > limit * 0.9 ? '#ffb020' : '#34c759'}"></em></i>`;
+		let hint;
+		let bad = false;
+		if (a.warnings.includes('tandem-over') || a.warnings.includes('kingpin-over')) {
+			hint = t('axles.over');
+			bad = true;
+		} else if (a.warnings.includes('gap')) {
+			hint = t('axles.gap', { row: a.gaps[0].row, side: side(a.gaps[0].side) });
+			bad = true;
+		} else if (!a.next) hint = t('axles.full');
+		else {
+			hint = t('axles.next', { row: a.next.row, side: side(a.next.side) });
+			if (a.warnings.includes('left-heavy') || a.warnings.includes('right-heavy')) {
+				hint = `${t(a.warnings.includes('left-heavy') ? 'axles.leftHeavy' : 'axles.rightHeavy')} ${hint}`;
+				bad = true;
+			}
+		}
+		const html = `<h4>${esc(t('axles.title', { trailer: tr.id }))}</h4>
+			<div class="fs-axrow"><span>${esc(t('axles.kingpin'))}</span>${bar(a.kingpinKg, a.limitsKg.kingpin)}<b>${w(a.kingpinKg)}</b></div>
+			<div class="fs-axrow"><span>${esc(t('axles.tandem'))}</span>${bar(a.tandemKg, a.limitsKg.tandem)}<b>${w(a.tandemKg)}</b></div>
+			<div class="fs-axsub">${esc(t('axles.cargo', { n: a.pallets, weight: w(a.cargoKg) }))}${a.pallets ? ` · ${esc(t('axles.split', { front: a.cargoFrontPct, rear: 100 - a.cargoFrontPct }))} · ${esc(t('axles.left'))} ${w(a.leftKg)} / ${esc(t('axles.right'))} ${w(a.rightKg)}` : ''}</div>
+			<div class="fs-axhint${bad ? ' fs-bad' : ''}">${esc(hint)}</div>`;
+		if (html !== this.lastAxlesHtml) {
+			this.lastAxlesHtml = html;
+			this.axles.innerHTML = html;
 		}
 	}
 

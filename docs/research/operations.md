@@ -963,6 +963,7 @@ The sim needs a simple friction model for the load on the forks [ESTIMATE]:
   - Put heavy, dense pallets on the floor and light ones on top.
   - Fill voids with airbags or dunnage, and use **load bars** across the load near the doors.
 - **Sim:** a per-axle weight readout computed from pallet masses and positions. Score overweight axles and lateral imbalance above about 10%.
+- **Implemented (src/sim/axles.js, "Trailer axle loads"):** the trailer is a beam on two supports, the kingpin and the centre of the rear tandem, and each pallet's mass is split by lever arm. Geometry and tare are estimates for a typical 53 ft dry van, not from a spec sheet: kingpin 36 in behind the nose, kingpin to tandem centre about 41 ft (a common slider setting), tare about 15,000 lb with its centroid at mid-length. Limits are the 34,000 lb tandem figure [S26] for both the trailer tandem and the tractor drive tandem that carries the kingpin load. The HUD flags axle groups over the limit, more than 10% of the cargo on one side and gaps ahead of the load, and suggests the next slot (frontmost free row, lighter side). There is no score penalty yet.
 
 ### 7.7 Driver and dock communication
 

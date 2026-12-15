@@ -31,7 +31,7 @@ The physics core has no rendering, so it also runs in Node. That core powers an 
 - the pre-shift inspection (14 points, visual and operational)
 - a complete propane cylinder change at the cage
 - dock work: doors, trailer restraints, dock levelers
-- picking pallets, stacking racks and working inside 53 ft trailers
+- picking pallets, stacking racks and working inside 53 ft trailers, with estimated kingpin and tandem axle loads and a hint for where the next pallet goes
 - parking and shutdown
 
 **OSHA-style scoring.** The evaluator watches for these violations, each tied to a clause of 29 CFR 1910.178 or ANSI B56.1:

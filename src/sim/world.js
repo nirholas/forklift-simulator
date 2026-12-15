@@ -5,6 +5,7 @@
 
 import { loadRapier } from './rapier.js';
 import { buildLayout, DOCK_HEIGHT, LOAD_TYPES, staticBoxes, TRAILER, trailerBoxes } from './layout.js';
+import { trailerAxleLoads } from './axles.js';
 import { LPG_PNEUMATIC_25, PALLET } from './specs.js';
 import { Forklift, GROUP, groups } from './forklift.js';
 import { Operator } from './operator.js';
@@ -464,6 +465,24 @@ export class Sim {
 		return { ok: true, message };
 	}
 
+	/**
+	 * Estimated kingpin / tandem loads and the next-pallet hint for a trailer
+	 * (src/sim/axles.js). Pallets still on a truck's forks do not count.
+	 */
+	trailerAxles(id) {
+		const t = this.trailers.get(id);
+		if (!t) return null;
+		const carried = new Set();
+		for (const truck of this.trucks.values()) for (const pid of truck.carried) carried.add(pid);
+		const pallets = [];
+		for (const p of this.pallets.values()) {
+			if (carried.has(p.id)) continue;
+			const pos = p.body.translation();
+			pallets.push({ id: p.id, position: [pos.x, pos.y, pos.z], massKg: p.massKg });
+		}
+		return trailerAxleLoads({ x: t.def.x, frontZ: t.frontZ(), rearZ: t.rearZ(), innerLength: TRAILER.innerLength, innerWidth: TRAILER.innerWidth }, pallets);
+	}
+
 	dockPanelWorld(dock) {
 		return { x: dock.def.x + dock.def.doorWidth / 2 + 0.7, y: 1.35, z: this.layout.building.minZ + 0.35 };
 	}
@@ -677,7 +696,7 @@ export class Sim {
 				hasTrailer: d.hasTrailer,
 				lights: { inside: d.restraint ? 'green' : 'red', outside: d.restraint ? 'red' : 'green' },
 			})),
-			trailers: [...this.trailers.values()].map((t) => ({ id: t.def.id, dock: t.def.dock, creep: t.creep, rearZ: t.rearZ(), frontZ: t.frontZ() })),
+			trailers: [...this.trailers.values()].map((t) => ({ id: t.def.id, dock: t.def.dock, x: t.def.x, creep: t.creep, rearZ: t.rearZ(), frontZ: t.frontZ(), axles: this.trailerAxles(t.def.id) })),
 			lpg: this.lpg.snapshot(),
 			safety: this.safety.snapshot(),
 			tasks: this.tasks.snapshot(),
