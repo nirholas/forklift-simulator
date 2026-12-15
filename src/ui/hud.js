@@ -1,6 +1,7 @@
 // DOM heads-up display: instrument cluster, interaction prompts, shift tasks,
 // coaching messages, violations, menus. Plain DOM, no framework.
 import { BINDINGS } from '../input.js';
+import { LANGS, getLang, hasKey, onLangChange, setLang, t, tAction, tObjective, tViolation } from '../i18n/index.js';
 
 const h = (tag, cls, html) => {
 	const e = document.createElement(tag);
@@ -11,36 +12,15 @@ const h = (tag, cls, html) => {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export class Hud {
-	constructor(root, { onStart, onResume, onSetting, onCamera, embedded = false }) {
+	constructor(root, { onStart, onResume, onSetting, onCamera, embedded = false, quality = 'medium' }) {
 		this.root = root;
 		this.units = 'imperial';
+		this.settings = { units: 'imperial', quality, steerAutoCenter: true };
 		this.el = h('div', 'fs-hud');
 		root.appendChild(this.el);
 		this.cb = { onStart, onResume, onSetting, onCamera };
 
 		this.dash = h('div', 'fs-dash fs-hidden');
-		this.dash.innerHTML = `
-			<div class="fs-gauge fs-speed"><b data-k="speed">0</b><small data-k="speedUnit">mph</small></div>
-			<div class="fs-dir"><span data-d="F">F</span><span data-d="N">N</span><span data-d="R">R</span></div>
-			<div class="fs-bars">
-				<label>RPM <i class="fs-bar"><em data-k="rpm"></em></i></label>
-				<label>LPG <i class="fs-bar fs-fuel"><em data-k="fuel"></em></i></label>
-				<label>STAB <i class="fs-bar fs-stab"><em data-k="stab"></em></i></label>
-			</div>
-			<div class="fs-readouts">
-				<span>Forks <b data-k="fork">0</b></span>
-				<span>Tilt <b data-k="tilt">0°</b></span>
-				<span>Load <b data-k="load">0</b></span>
-				<span>Hours <b data-k="hours">0</b></span>
-			</div>
-			<div class="fs-lamps">
-				<span data-l="key" title="Key on">KEY</span>
-				<span data-l="brake" title="Parking brake">(P)</span>
-				<span data-l="belt" title="Seatbelt">BELT</span>
-				<span data-l="lpg" title="Low fuel">LPG</span>
-				<span data-l="relief" title="Hydraulic relief">HYD</span>
-				<span data-l="lights" title="Lights">☀</span>
-			</div>`;
 		this.el.appendChild(this.dash);
 
 		this.prompt = h('div', 'fs-prompt');
@@ -54,10 +34,7 @@ export class Hud {
 		this.el.appendChild(this.checklist);
 
 		this.top = h('div', 'fs-top');
-		this.top.innerHTML = `<span class="fs-score">Score <b data-k="score">100</b></span><button class="fs-btn fs-cam" data-k="cam">Cab</button><button class="fs-btn fs-menu-btn">☰</button>`;
 		this.el.appendChild(this.top);
-		this.top.querySelector('.fs-menu-btn').onclick = () => this.showMenu('pause');
-		this.top.querySelector('.fs-cam').onclick = () => this.cb.onCamera && this.cb.onCamera();
 
 		this.toasts = h('div', 'fs-toasts');
 		this.el.appendChild(this.toasts);
@@ -66,35 +43,82 @@ export class Hud {
 		this.el.appendChild(this.menu);
 		this.help = h('div', 'fs-help fs-hidden');
 		this.el.appendChild(this.help);
-		this._buildHelp();
 		this.embedded = embedded;
-		this.showMenu('start');
+		this.camLabel = t('cam.cab');
 		this._k = (k) => this.el.querySelector(`[data-k="${k}"]`);
-		this.lastTasksJson = '';
+		this._renderStatic();
+		this.showMenu('start');
+		// Re-render everything translatable when the language changes.
+		this._offLang = onLangChange(() => {
+			this._renderStatic();
+			if (this.menuKind === 'report' && this.lastReport) this.showReport(...this.lastReport);
+			else if (this.menuKind) this.showMenu(this.menuKind, { keepHidden: true });
+		});
 	}
 
-	showMenu(kind) {
+	dispose() {
+		if (this._offLang) this._offLang();
+	}
+
+	/** Dashboard, top bar and help card: rebuilt on language change; update() refreshes values every frame. */
+	_renderStatic() {
+		this.dash.innerHTML = `
+			<div class="fs-gauge fs-speed"><b data-k="speed">0</b><small data-k="speedUnit">mph</small></div>
+			<div class="fs-dir"><span data-d="F">F</span><span data-d="N">N</span><span data-d="R">R</span></div>
+			<div class="fs-bars">
+				<label>${t('dash.rpm')} <i class="fs-bar"><em data-k="rpm"></em></i></label>
+				<label>${t('dash.lpg')} <i class="fs-bar fs-fuel"><em data-k="fuel"></em></i></label>
+				<label>${t('dash.stab')} <i class="fs-bar fs-stab"><em data-k="stab"></em></i></label>
+			</div>
+			<div class="fs-readouts">
+				<span>${t('dash.forks')} <b data-k="fork">0</b></span>
+				<span>${t('dash.tilt')} <b data-k="tilt">0°</b></span>
+				<span>${t('dash.load')} <b data-k="load">0</b></span>
+				<span>${t('dash.hours')} <b data-k="hours">0</b></span>
+			</div>
+			<div class="fs-lamps">
+				<span data-l="key" title="${t('lamp.keyTitle')}">${t('lamp.key')}</span>
+				<span data-l="brake" title="${t('lamp.brakeTitle')}">(P)</span>
+				<span data-l="belt" title="${t('lamp.beltTitle')}">${t('lamp.belt')}</span>
+				<span data-l="lpg" title="${t('lamp.lpgTitle')}">${t('lamp.lpg')}</span>
+				<span data-l="relief" title="${t('lamp.hydTitle')}">${t('lamp.hyd')}</span>
+				<span data-l="lights" title="${t('lamp.lightsTitle')}">☀</span>
+			</div>`;
+		this.top.innerHTML = `<span class="fs-score">${esc(t('top.score'))} <b data-k="score">100</b></span><button class="fs-btn fs-cam" data-k="cam">${esc(this.camLabel)}</button><button class="fs-btn fs-menu-btn" aria-label="${esc(t('menu.open'))}" title="${esc(t('menu.open'))}">☰</button>`;
+		this.top.querySelector('.fs-menu-btn').onclick = () => this.showMenu('pause');
+		this.top.querySelector('.fs-cam').onclick = () => this.cb.onCamera && this.cb.onCamera();
+		this._buildHelp();
+		this.lastTasksJson = '';
+		this.lastCheckJson = '';
+	}
+
+	showMenu(kind, { keepHidden = false } = {}) {
+		const wasHidden = this.menu.classList.contains('fs-hidden');
 		this.menuKind = kind;
-		const resume = kind === 'pause' ? '<button class="fs-btn fs-primary" data-a="resume">Resume</button>' : '';
+		const resume = kind === 'pause' ? `<button class="fs-btn fs-primary" data-a="resume">${esc(t('menu.resume'))}</button>` : '';
 		const start =
 			kind === 'start'
-				? `<button class="fs-btn fs-primary" data-a="shift">Start shift</button>
-				   <button class="fs-btn" data-a="free">Free drive</button>`
-				: `<button class="fs-btn" data-a="shift">Restart shift</button><button class="fs-btn" data-a="free">Free drive</button>`;
+				? `<button class="fs-btn fs-primary" data-a="shift">${esc(t('menu.startShift'))}</button>
+				   <button class="fs-btn" data-a="free">${esc(t('menu.freeDrive'))}</button>`
+				: `<button class="fs-btn" data-a="shift">${esc(t('menu.restartShift'))}</button><button class="fs-btn" data-a="free">${esc(t('menu.freeDrive'))}</button>`;
+		const lang = getLang();
+		const langOpts = LANGS.map((l) => `<option value="${l.code}"${l.code === lang ? ' selected' : ''} lang="${l.code}">${esc(l.name)}</option>`).join('');
+		const opt = (v, key) => `<option value="${v}"${this.settings[v === 'imperial' || v === 'metric' ? 'units' : 'quality'] === v ? ' selected' : ''}>${esc(t(key))}</option>`;
 		this.menu.innerHTML = `
 			<div class="fs-card">
-				<h1>Forklift Simulator</h1>
-				<p class="fs-sub">Realistic LPG counterbalance forklift, warehouse and dock. Walk, inspect, fuel, drive, lift, load trailers. Scored to OSHA 1910.178.</p>
+				<h1>${esc(t('app.title'))}</h1>
+				<p class="fs-sub">${esc(t('menu.sub'))}</p>
 				<div class="fs-row">${resume}${start}</div>
 				<div class="fs-row">
-					<button class="fs-btn" data-a="help">Controls</button>
-					<label class="fs-opt"><input type="checkbox" data-s="steerAutoCenter" checked> Steering returns to centre</label>
-					<label class="fs-opt"><select data-s="units"><option value="imperial">mph / lb / ft</option><option value="metric">km/h / kg / m</option></select></label>
-					<label class="fs-opt"><select data-s="quality"><option value="high">High graphics</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></label>
+					<button class="fs-btn" data-a="help">${esc(t('menu.controls'))}</button>
+					<label class="fs-opt"><input type="checkbox" data-s="steerAutoCenter"${this.settings.steerAutoCenter ? ' checked' : ''}> ${esc(t('menu.steerCentre'))}</label>
+					<label class="fs-opt"><select data-s="units">${opt('imperial', 'menu.unitsImperial')}${opt('metric', 'menu.unitsMetric')}</select></label>
+					<label class="fs-opt"><select data-s="quality">${opt('high', 'menu.qualityHigh')}${opt('medium', 'menu.qualityMedium')}${opt('low', 'menu.qualityLow')}</select></label>
+					<label class="fs-opt"><span aria-hidden="true">🌐</span> <select data-s="lang" aria-label="${esc(t('menu.language'))}" title="${esc(t('menu.language'))}">${langOpts}</select></label>
 				</div>
-				<p class="fs-fine">Keyboard, mouse, gamepad or touch. Click the view to look around. Sound starts on first click.</p>
+				<p class="fs-fine">${esc(t('menu.fine'))}</p>
 			</div>`;
-		this.menu.classList.remove('fs-hidden');
+		this.menu.classList.toggle('fs-hidden', keepHidden && wasHidden);
 		this.menu.querySelectorAll('[data-a]').forEach((b) => {
 			b.onclick = () => {
 				const a = b.dataset.a;
@@ -106,12 +130,14 @@ export class Hud {
 		});
 		this.menu.querySelectorAll('[data-s]').forEach((inp) => {
 			const fire = () => {
+				const k = inp.dataset.s;
 				const v = inp.type === 'checkbox' ? inp.checked : inp.value;
-				if (inp.dataset.s === 'units') this.units = v;
-				this.cb.onSetting && this.cb.onSetting(inp.dataset.s, v);
+				if (k === 'lang') return setLang(v, { save: true }); // re-renders via onLangChange
+				this.settings[k] = v;
+				if (k === 'units') this.units = v;
+				this.cb.onSetting && this.cb.onSetting(k, v);
 			};
 			inp.onchange = fire;
-			if (inp.dataset.s === 'units') inp.value = this.units;
 		});
 	}
 
@@ -124,14 +150,15 @@ export class Hud {
 	}
 
 	_buildHelp() {
-		const table = (title, rows) => `<h3>${title}</h3><table>${rows.map(([k, v]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(v)}</td></tr>`).join('')}</table>`;
+		const row = ([k, v, id]) => `<tr><td><kbd>${esc(hasKey(`keys.${id}`) ? t(`keys.${id}`) : k)}</kbd></td><td>${esc(id ? t(`bind.${id}`) : v)}</td></tr>`;
+		const table = (title, rows) => `<h3>${esc(title)}</h3><table>${rows.map(row).join('')}</table>`;
 		this.help.innerHTML = `<div class="fs-card fs-wide">
-			<button class="fs-btn fs-close">✕</button>
+			<button class="fs-btn fs-close" aria-label="${esc(t('help.close'))}">✕</button>
 			<div class="fs-cols">
-				<div>${table('In the seat', BINDINGS.seated)}</div>
-				<div>${table('On foot', BINDINGS.foot)}${table('Anywhere', BINDINGS.common)}
-				<h3>Gamepad</h3><p>RT accelerator · LT brake · LB inching · left stick steer · right stick lift/tilt · D-pad up/down F/R, left/right side shift · A use/climb · B parking brake · X horn · Y seatbelt · Start key (hold to crank) · Back camera</p>
-				<h3>Real procedure</h3><p>Three points of contact to mount. Seatbelt before the key. Neutral to start. Release the parking brake, horn at every intersection, forks 4–6 in off the floor and tilted back when travelling. Park with forks flat, neutral, brake set, key off.</p></div>
+				<div>${table(t('help.seated'), BINDINGS.seated)}</div>
+				<div>${table(t('help.foot'), BINDINGS.foot)}${table(t('help.common'), BINDINGS.common)}
+				<h3>${esc(t('help.gamepad'))}</h3><p>${esc(t('help.gamepadText'))}</p>
+				<h3>${esc(t('help.procedure'))}</h3><p>${esc(t('help.procedureText'))}</p></div>
 			</div></div>`;
 		this.help.querySelector('.fs-close').onclick = () => this.toggleHelp(false);
 	}
@@ -149,6 +176,7 @@ export class Hud {
 	}
 
 	setCamera(label) {
+		this.camLabel = label;
 		this._k('cam').textContent = label;
 	}
 
@@ -194,15 +222,15 @@ export class Hud {
 		if (onFoot && list.length) {
 			html = list
 				.slice(0, 9)
-				.map((it, i) => `<div class="fs-act${i === 0 ? ' fs-first' : ''}" data-i="${i}"><kbd>${i === 0 ? 'E' : i + 1}</kbd> ${esc(it.label)}</div>`)
+				.map((it, i) => `<div class="fs-act${i === 0 ? ' fs-first' : ''}" data-i="${i}"><kbd>${i === 0 ? 'E' : i + 1}</kbd> ${esc(tAction(it))}</div>`)
 				.join('');
 		} else if (seated && truck && Math.abs(truck.speed) < 0.2) {
 			const tips = [];
-			if (!truck.seatbelt) tips.push('<kbd>B</kbd> Fasten seatbelt');
-			if (truck.engine !== 'running') tips.push(truck.key === 'off' ? '<kbd>T</kbd> Key on' : '<kbd>T</kbd> hold to start (lever in N)');
-			else if (truck.parkingBrake) tips.push('<kbd>P</kbd> Release parking brake');
-			else if (truck.direction === 'N') tips.push('<kbd>F</kbd>/<kbd>R</kbd> Select direction');
-			tips.push('<kbd>E</kbd> Climb down');
+			if (!truck.seatbelt) tips.push(`<kbd>B</kbd> ${esc(t('prompt.seatbelt'))}`);
+			if (truck.engine !== 'running') tips.push(`<kbd>T</kbd> ${esc(t(truck.key === 'off' ? 'prompt.keyOn' : 'prompt.crank'))}`);
+			else if (truck.parkingBrake) tips.push(`<kbd>P</kbd> ${esc(t('prompt.releaseBrake'))}`);
+			else if (truck.direction === 'N') tips.push(`<kbd>F</kbd>/<kbd>R</kbd> ${esc(t('prompt.direction'))}`);
+			tips.push(`<kbd>E</kbd> ${esc(t('prompt.climbDown'))}`);
 			html = tips.map((t) => `<div class="fs-act">${t}</div>`).join('');
 		}
 		if (this.prompt.innerHTML !== html) this.prompt.innerHTML = html;
@@ -212,10 +240,10 @@ export class Hud {
 		if (tj !== this.lastTasksJson) {
 			this.lastTasksJson = tj;
 			const current = snap.tasks.objectives.find((o) => !o.done);
-			this.tasks.innerHTML = `<h4>Shift</h4>${snap.tasks.objectives
+			this.tasks.innerHTML = `<h4>${esc(t('tasks.header'))}</h4>${snap.tasks.objectives
 				.map(
 					(o) =>
-						`<div class="fs-task${o.done ? ' fs-done' : ''}${o === current ? ' fs-cur' : ''}"><span>${o.done ? '✔' : '○'}</span> ${esc(o.title)}${o.progress ? ` <em>${esc(o.progress)}</em>` : ''}${o === current ? `<p>${esc(o.detail)}</p>` : ''}</div>`,
+						`<div class="fs-task${o.done ? ' fs-done' : ''}${o === current ? ' fs-cur' : ''}"><span>${o.done ? '✔' : '○'}</span> ${esc(tObjective(o, 'title'))}${o.progress ? ` <em>${esc(o.progress)}</em>` : ''}${o === current ? `<p>${esc(tObjective(o, 'detail'))}</p>` : ''}</div>`,
 				)
 				.join('')}`;
 		}
@@ -227,7 +255,8 @@ export class Hud {
 			const cj = JSON.stringify([snap.tasks.inspected, snap.tasks.operational]);
 			if (cj !== this.lastCheckJson) {
 				this.lastCheckJson = cj;
-				this.checklist.innerHTML = `<h4>Pre-shift checklist · FL-1</h4><div class="fs-cols2"><div><b>Visual (walk around)</b>${snap.tasks.inspectionPoints.map((p) => `<div class="${p.done ? 'fs-done' : ''}">${p.done ? '☑' : '☐'} ${esc(p.label)}</div>`).join('')}</div><div><b>Operational (from the seat)</b>${snap.tasks.operationalChecks.map((p) => `<div class="${p.done ? 'fs-done' : ''}">${p.done ? '☑' : '☐'} ${esc(p.label)}</div>`).join('')}</div></div>`;
+				const item = (p) => `<div class="${p.done ? 'fs-done' : ''}">${p.done ? '☑' : '☐'} ${esc(hasKey(`check.${p.id}`) ? t(`check.${p.id}`) : p.label)}</div>`;
+				this.checklist.innerHTML = `<h4>${esc(t('checklist.header', { truck: 'FL-1' }))}</h4><div class="fs-cols2"><div><b>${esc(t('checklist.visual'))}</b>${snap.tasks.inspectionPoints.map(item).join('')}</div><div><b>${esc(t('checklist.operational'))}</b>${snap.tasks.operationalChecks.map(item).join('')}</div></div>`;
 			}
 		}
 	}
@@ -237,14 +266,22 @@ export class Hud {
 	}
 
 	showReport(snap, cert) {
+		this.menuKind = 'report';
+		this.lastReport = [snap, cert];
 		const v = snap.safety.violations;
-		const rows = v.map((x) => `<tr><td>${x.t.toFixed(0)} s</td><td>${esc(x.label)}</td><td>−${x.points}</td><td>${esc(x.ref)}</td></tr>`).join('');
+		const rows = v.map((x) => `<tr><td>${x.t.toFixed(0)} s</td><td>${esc(tViolation(x))}</td><td>−${x.points}</td><td>${esc(x.ref)}</td></tr>`).join('');
+		// Placeholders without vars stay literal, so the escaped text can take markup.
+		const signed = cert
+			? esc(t('report.signed'))
+					.replace('{alg}', '<b>ML-DSA-65</b>')
+					.replace('{hash}', `<code>${esc(cert.hash.slice(0, 16))}…</code>`)
+			: '';
 		this.menu.innerHTML = `<div class="fs-card fs-wide">
-			<h1>Shift complete · Score ${snap.safety.score}</h1>
-			<p class="fs-sub">${v.length ? `${v.length} observation(s) by the evaluator:` : 'Clean evaluation: no violations observed.'}</p>
-			${v.length ? `<table class="fs-report"><tr><th>Time</th><th>Observation</th><th>Pts</th><th>Reference</th></tr>${rows}</table>` : ''}
-			${cert ? `<p class="fs-fine">Run record signed with <b>ML-DSA-65</b> (FIPS 204 post-quantum signature). Record hash <code>${esc(cert.hash.slice(0, 16))}…</code>. <button class="fs-btn" data-a="dl">Download signed record</button></p>` : ''}
-			<div class="fs-row"><button class="fs-btn fs-primary" data-a="shift">New shift</button><button class="fs-btn" data-a="free">Free drive</button></div>
+			<h1>${esc(t('report.title', { score: snap.safety.score }))}</h1>
+			<p class="fs-sub">${esc(v.length ? t('report.observations', { n: v.length }) : t('report.clean'))}</p>
+			${v.length ? `<table class="fs-report"><tr><th>${esc(t('report.time'))}</th><th>${esc(t('report.observation'))}</th><th>${esc(t('report.points'))}</th><th>${esc(t('report.reference'))}</th></tr>${rows}</table>` : ''}
+			${cert ? `<p class="fs-fine">${signed} <button class="fs-btn" data-a="dl">${esc(t('report.download'))}</button></p>` : ''}
+			<div class="fs-row"><button class="fs-btn fs-primary" data-a="shift">${esc(t('report.newShift'))}</button><button class="fs-btn" data-a="free">${esc(t('menu.freeDrive'))}</button></div>
 		</div>`;
 		this.menu.classList.remove('fs-hidden');
 		this.menu.querySelectorAll('[data-a]').forEach((b) => {

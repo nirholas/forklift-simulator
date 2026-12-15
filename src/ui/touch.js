@@ -3,27 +3,29 @@
 // A virtual stick drives (seated: steer + accelerator/brake) or walks (on foot),
 // dragging the rest of the screen looks around, and buttons press the same key
 // codes as the keyboard, so touch goes through exactly the same input path.
+import { onLangChange, t } from '../i18n/index.js';
 
+// [key code, glyph (or { key } for a translated word), i18n key for the label]
 const SEATED = [
-	['KeyI', '▲', 'Lift'],
-	['KeyK', '▼', 'Lower'],
-	['KeyJ', '↶', 'Tilt back'],
-	['KeyL', '↷', 'Tilt fwd'],
-	['KeyF', 'F', 'Forward'],
-	['KeyN', 'N', 'Neutral'],
-	['KeyR', 'R', 'Reverse'],
-	['KeyH', '📯', 'Horn'],
-	['KeyB', '⛓', 'Seatbelt'],
-	['KeyT', '🔑', 'Key (hold to start)'],
-	['KeyP', 'P', 'Parking brake'],
-	['KeyQ', '⏸', 'Inching'],
-	['KeyE', '⤓', 'Climb down'],
-	['KeyC', '🎥', 'Camera'],
+	['KeyI', '▲', 'touch.lift'],
+	['KeyK', '▼', 'touch.lower'],
+	['KeyJ', '↶', 'touch.tiltBack'],
+	['KeyL', '↷', 'touch.tiltFwd'],
+	['KeyF', 'F', 'touch.forward'],
+	['KeyN', 'N', 'touch.neutral'],
+	['KeyR', 'R', 'touch.reverse'],
+	['KeyH', '📯', 'touch.horn'],
+	['KeyB', '⛓', 'touch.seatbelt'],
+	['KeyT', '🔑', 'touch.key'],
+	['KeyP', 'P', 'touch.parkingBrake'],
+	['KeyQ', '⏸', 'touch.inching'],
+	['KeyE', '⤓', 'touch.climbDown'],
+	['KeyC', '🎥', 'touch.camera'],
 ];
 const FOOT = [
-	['KeyE', 'Use', 'Use / climb on'],
-	['ShiftLeft', 'Run', 'Run (hold)'],
-	['KeyC', '🎥', 'Camera'],
+	['KeyE', { key: 'touch.useGlyph' }, 'touch.use'],
+	['ShiftLeft', { key: 'touch.runGlyph' }, 'touch.run'],
+	['KeyC', '🎥', 'touch.camera'],
 ];
 
 export function wantsTouch() {
@@ -37,7 +39,7 @@ export class TouchControls {
 		this.el = document.createElement('div');
 		this.el.className = 'fs-touch fs-hidden';
 		this.el.innerHTML = `<div class="fs-look" aria-hidden="true"></div>
-			<div class="fs-stick" role="slider" aria-label="Drive or walk"><div class="fs-knob"></div></div>
+			<div class="fs-stick" role="slider" aria-label="${t('touch.stick')}"><div class="fs-knob"></div></div>
 			<div class="fs-tbtns"></div>`;
 		root.appendChild(this.el);
 		this.stick = this.el.querySelector('.fs-stick');
@@ -45,6 +47,16 @@ export class TouchControls {
 		this.btns = this.el.querySelector('.fs-tbtns');
 		this._stick();
 		this._look();
+		this._offLang = onLangChange(() => {
+			this.stick.setAttribute('aria-label', t('touch.stick'));
+			const mode = this.mode;
+			this.mode = null;
+			if (mode) this.setMode(mode);
+		});
+	}
+
+	dispose() {
+		if (this._offLang) this._offLang();
 	}
 
 	_press(code) {
@@ -134,11 +146,12 @@ export class TouchControls {
 		this.el.classList.toggle('fs-hidden', mode === 'hidden');
 		const set = mode === 'seated' ? SEATED : mode === 'foot' ? FOOT : [];
 		this.btns.innerHTML = '';
-		for (const [code, glyph, label] of set) {
+		for (const [code, glyph, labelKey] of set) {
+			const label = t(labelKey);
 			const b = document.createElement('button');
 			b.className = 'fs-tbtn';
 			b.type = 'button';
-			b.textContent = glyph;
+			b.textContent = typeof glyph === 'string' ? glyph : t(glyph.key);
 			b.title = label;
 			b.setAttribute('aria-label', label);
 			b.addEventListener('pointerdown', (e) => {

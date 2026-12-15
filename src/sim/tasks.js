@@ -58,6 +58,7 @@ export class Tasks {
 		this.objectives.splice(i + 1, 0, {
 			id: 'tagout',
 			title: `Tag out ${d.truck}`,
+			vars: { truck: d.truck, defect: d.label },
 			detail: `${d.label}. Don't operate it: climb down, key off, then tag it out at the step and take the spare truck.`,
 			check: (s) => s.taggedOut.has(d.truck),
 		});
@@ -95,6 +96,8 @@ export class Tasks {
 				id: o.id,
 				title: o.title,
 				detail: o.detail,
+				// Ids filled into translated titles/details by the UI (src/i18n).
+				...(o.vars ? { vars: o.vars } : {}),
 				done: this.done.has(o.id),
 				progress: o.progress ? o.progress(this.sim) : null,
 			})),
@@ -161,6 +164,7 @@ function buildShift(sim) {
 		{
 			id: 'dock-prep',
 			title: `Secure the inbound trailer at ${tin.dock}`,
+			vars: { dock: tin.dock },
 			detail: 'At the dock control panel: engage the trailer restraint (light goes green), open the door, deploy the leveler lip.',
 			check: (s) => {
 				const d = s.docks.get(tin.dock);
@@ -170,6 +174,7 @@ function buildShift(sim) {
 		{
 			id: 'unload',
 			title: 'Unload the inbound trailer',
+			vars: { dock: tin.dock, trailer: tin.id },
 			detail: `Move all 10 pallets from ${tin.id} to the ${tin.dock} staging lanes.`,
 			check: (s) => {
 				let n = 0;
@@ -192,6 +197,7 @@ function buildShift(sim) {
 		{
 			id: 'load',
 			title: 'Load the outbound trailer',
+			vars: { dock: tout.dock, trailer: tout.id },
 			detail: `Secure ${tout.dock}, then load all 6 staged pallets into ${tout.id}, nose first.`,
 			check: (s) => inTrailer(tout)(s).length >= 6,
 			progress: (s) => `${inTrailer(tout)(s).length}/6`,

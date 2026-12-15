@@ -10,6 +10,8 @@
   <a href="llms.txt">llms.txt</a>
 </p>
 
+<p align="center">Languages: <b>English</b> · <a href="README.es.md">Español</a></p>
+
 Forklift Simulator is a free 3D forklift game that runs in the browser. You clock in on foot, put on your PPE, walk around the truck for the pre-shift inspection, climb on, buckle up, start the LPG engine and work a shift: unload an inbound semi trailer, put pallets away in the racking and load the outbound trailer. A safety evaluator scores the whole shift against OSHA 29 CFR 1910.178.
 
 The physics core has no rendering, so it also runs in Node. That core powers an MCP server, which lets Claude and other AI agents drive the same trucks, run an autonomous fleet and sign their runs with a post-quantum signature.
@@ -83,6 +85,7 @@ Touch controls work on phones and tablets: a virtual stick drives or walks, drag
 | `?fleet=3` | Add autonomous electric trucks that work alongside you |
 | `?seed=7` | World seed |
 | `?embed` | Hide the page content below the game, for iframes |
+| `?lang=es` | HUD language: `en`, `es`, `pt-BR`, `fr`, `de`, `zh-CN`. Without it the game uses the language picked in the menu, then the browser language |
 
 ## Run it locally
 
@@ -174,6 +177,7 @@ const game = await mountForkliftSimulator(document.getElementById('app'), {
   seed: 7,
   quality: 'medium',        // 'low' | 'medium' | 'high'
   fleet: 2,                 // autonomous trucks, 0-6
+  lang: 'es',               // HUD language (default: saved choice, then the browser's)
   assetBase: HOSTED_ASSETS, // load textures, HDRI and models from the hosted copy
 });
 game.newRun('free');        // or 'shift'

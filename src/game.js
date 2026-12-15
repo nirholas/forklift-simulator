@@ -21,18 +21,21 @@ import { Input } from './input.js';
 import { Hud } from './ui/hud.js';
 import { TouchControls, wantsTouch } from './ui/touch.js';
 import { AudioEngine } from './audio.js';
+import { getLang, initLang, onLangChange, t, tObjective, tr, tViolation } from './i18n/index.js';
 import { keypair, sign } from './pq/record.js';
 import { outcome } from './sim/replay.js';
 
 const opts_touch = (o) => (o.touch === undefined ? wantsTouch() : !!o.touch);
 const SEATED_CAMS = ['cab', 'chase', 'fork', 'orbit'];
 const FOOT_CAMS = ['foot-fp', 'foot-tp', 'drone'];
-const CAM_LABEL = { cab: 'Cab', chase: 'Chase', fork: 'Fork cam', orbit: 'Orbit', 'foot-fp': 'First person', 'foot-tp': 'Third person', drone: 'Overhead' };
+const camLabel = (mode) => t(`cam.${mode}`);
 
 export class Game {
 	constructor(container, opts = {}) {
 		this.container = container;
 		this.opts = { seed: 1, embedded: false, ...opts };
+		// Language: opts.lang (?lang= or the embed option), then the saved choice, then the browser.
+		initLang(this.opts.lang);
 		this.quality = opts.quality || (matchMedia('(pointer: coarse)').matches ? 'low' : 'medium');
 		this.camMode = 'foot-fp';
 		this.headYaw = 0;
@@ -74,7 +77,7 @@ export class Game {
 		this.lib = new AssetLibrary(
 			this.renderer,
 			(f) => {
-				if (loading) loading.textContent = `Loading the warehouse… ${Math.round(f * 100)}%`;
+				if (loading) loading.textContent = t('app.loading', { pct: Math.round(f * 100) });
 			},
 			this.opts.assetBase,
 		);
@@ -90,12 +93,19 @@ export class Game {
 		this.input = new Input(this.renderer.domElement);
 		this.hud = new Hud(c, {
 			embedded: this.opts.embedded,
+			quality: this.quality,
 			onStart: (mode) => this.newRun(mode),
 			onResume: () => this.resume(),
 			onSetting: (k, v) => this.setting(k, v),
 			onCamera: () => this.cycleCamera(),
 		});
 		this.touch = opts_touch(this.opts) ? new TouchControls(c, this.input) : null;
+		this._offLang = onLangChange((lang) => {
+			if (this.hud) this.hud.setCamera(camLabel(this.camMode));
+			// Only the standalone page owns <html lang>; an embedding host keeps its own.
+			if (!this.opts.embedded && typeof document !== 'undefined') document.documentElement.lang = lang;
+		});
+		if (!this.opts.embedded) document.documentElement.lang = this.lang;
 		if (this.touch) {
 			c.classList.add('fs-touch-mode');
 			this.hud.prompt.addEventListener('click', (e) => {
@@ -142,7 +152,7 @@ export class Game {
 			this.paused = false;
 			this.hud.hideMenu();
 			this.input.requestLock();
-			this.hud.toast(mode === 'shift' ? 'Your shift starts now. Gear up at the PPE station by the east door.' : 'Free drive. Climb onto FL-1 (E) on its left side.', 'info', 6);
+			this.hud.toast(t(mode === 'shift' ? 'toast.shiftStart' : 'toast.freeDrive'), 'info', 6);
 		}
 		this.reported = false;
 		this._emit({ type: 'run', mode });
@@ -180,7 +190,7 @@ export class Game {
 			this.cageCyl.push(cy);
 		}
 		this.camMode = 'foot-fp';
-		this.hud.setCamera(CAM_LABEL[this.camMode]);
+		this.hud.setCamera(camLabel(this.camMode));
 		if (this.orbit) this.orbit.dispose();
 		this.orbit = null;
 	}
@@ -306,7 +316,7 @@ export class Game {
 			this.orbit.dispose();
 			this.orbit = null;
 		}
-		this.hud.setCamera(CAM_LABEL[this.camMode]);
+		this.hud.setCamera(camLabel(this.camMode));
 	}
 
 	// ---- frame --------------------------------------------------------------
@@ -385,7 +395,7 @@ export class Game {
 					const r = sim.command('dismount');
 					if (r.ok) {
 						this.camMode = 'foot-fp';
-						this.hud.setCamera(CAM_LABEL[this.camMode]);
+						this.hud.setCamera(camLabel(this.camMode));
 						this._lastCtl = null;
 					}
 				} else if (k === 'KeyT' || k === 'PadStart') {
@@ -418,7 +428,7 @@ export class Game {
 			this.camMode = 'cab';
 			this.headYaw = 0;
 			this.headPitch = -0.08;
-			this.hud.setCamera(CAM_LABEL[this.camMode]);
+			this.hud.setCamera(camLabel(this.camMode));
 		}
 	}
 
@@ -426,16 +436,13 @@ export class Game {
 		this.audio.event(e);
 		this._emit(e);
 		if (e.type === 'message' && e.message) this.hud.toast(e.message, e.ok === false ? 'warn' : 'info');
-		else if (e.type === 'violation') this.hud.toast(`${e.label} (−${e.points}) · ${e.ref}`, 'bad', 6);
-		else if (e.type === 'objective') this.hud.toast(`✔ ${e.title}`, 'good', 5);
-		else if (e.type === 'tipover')
-			this.hud.toast(
-				e.seatbelt ? 'TIP-OVER. You stayed belted in and braced: that is what saves lives.' : 'TIP-OVER without a seatbelt. In a real truck, jumping clear is how operators are crushed.',
-				'bad',
-				10,
-			);
-		else if (e.type === 'engine-stop' && e.reason === 'fuel') this.hud.toast('Engine stalled: fuel line is empty.', 'warn');
-		else if (e.type === 'defect-found') this.hud.toast(`DEFECT on ${e.truck}: ${e.label}. Climb down, key off, tag it out.`, 'bad', 8);
+		else if (e.type === 'violation') this.hud.toast(`${tViolation(e)} (−${e.points}) · ${e.ref}`, 'bad', 6);
+		else if (e.type === 'objective') {
+			const o = this.sim.tasks.objectives.find((x) => x.id === e.id);
+			this.hud.toast(`✔ ${o ? tObjective(o, 'title') : e.title}`, 'good', 5);
+		} else if (e.type === 'tipover') this.hud.toast(t(e.seatbelt ? 'toast.tipBelt' : 'toast.tipNoBelt'), 'bad', 10);
+		else if (e.type === 'engine-stop' && e.reason === 'fuel') this.hud.toast(t('toast.stall'), 'warn');
+		else if (e.type === 'defect-found') this.hud.toast(t('toast.defect', { truck: e.truck, defect: tr(e.label) }), 'bad', 8);
 		if (e.type === 'objective' && e.id === 'park' && !this.reported) this._finishShift();
 	}
 
@@ -645,7 +652,15 @@ export class Game {
 		return this.sim ? this.sim.snapshot({ pallets: false }) : null;
 	}
 
+	/** Current UI language code (en, es, pt-BR, fr, de, zh-CN). */
+	get lang() {
+		return getLang();
+	}
+
 	dispose() {
+		if (this._offLang) this._offLang();
+		if (this.hud) this.hud.dispose();
+		if (this.touch) this.touch.dispose();
 		this.renderer.setAnimationLoop(null);
 		removeEventListener('resize', this._resize);
 		this.input.dispose();

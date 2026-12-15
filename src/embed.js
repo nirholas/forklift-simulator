@@ -4,7 +4,8 @@
 //   const game = await mountForkliftSimulator(document.getElementById('app'), { seed: 7, assetBase: HOSTED_ASSETS });
 //
 // Options: seed, quality ('low' | 'medium' | 'high'), fleet (0-6 autonomous trucks),
-// embedded, agentApi (false to skip WebMCP / window API), allowedOrigins (postMessage
+// embedded, lang ('en' | 'es' | 'pt-BR' | 'fr' | 'de' | 'zh-CN'; default: saved choice, then the
+// browser language), agentApi (false to skip WebMCP / window API), allowedOrigins (postMessage
 // callers allowed to drive the game; default '*'), assetBase (where public/ is
 // served; HOSTED_ASSETS uses the public copy, missing assets fall back to procedural).
 //
@@ -23,3 +24,4 @@ export async function mountForkliftSimulator(el, opts = {}) {
 export { Game };
 export { HOSTED_ASSETS } from './render/assets.js';
 export * as sim from './sim/index.js';
+export { t, setLang, getLang, LANGS } from './i18n/index.js';
