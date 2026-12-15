@@ -7,7 +7,9 @@
 // embedded, lang ('en' | 'es' | 'pt-BR' | 'fr' | 'de' | 'zh-CN'; default: saved choice, then the
 // browser language), agentApi (false to skip WebMCP / window API), allowedOrigins (postMessage
 // callers allowed to drive the game; default '*'), assetBase (where public/ is
-// served; HOSTED_ASSETS uses the public copy, missing assets fall back to procedural).
+// served; HOSTED_ASSETS uses the public copy, missing assets fall back to procedural),
+// people (warehouse workers in shift mode, 0-8, default 4), avatars (false keeps the
+// workers procedural instead of fetching three.ws avatars), avatarBase (three.ws origin).
 //
 // Host pages such as three.ws (/play/forklift) mount the game through this entry.
 import './style.css';

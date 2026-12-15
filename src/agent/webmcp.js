@@ -3,6 +3,7 @@
 //  - window.forkliftSimulator for scripts and devtools
 //  - postMessage RPC so an embedding host (three.ws) can drive and observe it
 import { makeTools } from './tools.js';
+import { hostProvider } from '../ui/supervisor.js';
 
 /**
  * @param {object} game
@@ -49,7 +50,13 @@ export function exposeAgentApi(game, opts = {}) {
 	// postMessage bridge: { type: 'forklift:call', id, name, args } -> { type: 'forklift:result', id, result | error }
 	addEventListener('message', async (ev) => {
 		const m = ev.data;
-		if (!m || typeof m !== 'object' || m.type !== 'forklift:call') return;
+		if (!m || typeof m !== 'object') return;
+		// The host offers to voice the shift supervisor with its own LLM (see src/ui/supervisor.js).
+		if (m.type === 'forklift:supervisor' && originOk(ev.origin) && ev.source && ev.origin !== 'null' && typeof game.setSupervisorProvider === 'function') {
+			game.setSupervisorProvider(m.enable === false ? null : hostProvider({ target: ev.source, origin: ev.origin }));
+			return;
+		}
+		if (m.type !== 'forklift:call') return;
 		if (!originOk(ev.origin)) return;
 		const reply = (body) => ev.source && ev.source.postMessage({ type: 'forklift:result', id: m.id, ...body }, ev.origin === 'null' ? '*' : ev.origin);
 		try {
@@ -60,7 +67,8 @@ export function exposeAgentApi(game, opts = {}) {
 	});
 	if (parent !== globalThis && parentOrigin) {
 		game.on((e) => {
-			if (['objective', 'violation', 'shift-complete', 'run', 'tipover'].includes(e.type)) parent.postMessage({ type: 'forklift:event', event: { ...e, cert: undefined } }, parentOrigin);
+			if (['objective', 'violation', 'shift-complete', 'run', 'tipover', 'near-miss', 'supervisor'].includes(e.type))
+				parent.postMessage({ type: 'forklift:event', event: { ...e, cert: undefined } }, parentOrigin);
 		});
 		parent.postMessage({ type: 'forklift:ready', tools: api.tools }, parentOrigin);
 	}

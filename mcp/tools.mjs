@@ -55,9 +55,10 @@ export function createForklift({ verifier, limits: lim = {} } = {}) {
 	};
 
 	// ---- worlds ------------------------------------------------------------------
-	async function createWorld({ seed = 1, fleet = 0, startFuel, pedestrians = true, freeMode = false, defects = false } = {}) {
+	async function createWorld({ seed = 1, fleet = 0, startFuel, pedestrians = true, people = 0, freeMode = false, defects = false } = {}) {
 		if (worlds.size >= MAX_WORLDS) throw new McpError(INVALID_PARAMS, `At most ${MAX_WORLDS} worlds at once: delete one with world_delete first.`);
 		const settings = { pedestrians, defects };
+		if (people) settings.people = people;
 		if (startFuel !== undefined) settings.startFuel = startFuel;
 		const sim = await Sim.create({ seed, settings });
 		record(sim);
@@ -152,6 +153,7 @@ export function createForklift({ verifier, limits: lim = {} } = {}) {
 			docks: snap.docks,
 			// Estimated kingpin / tandem loads per trailer and where the next pallet should go (src/sim/axles.js).
 			trailers: snap.trailers.map((t) => ({ id: t.id, dock: t.dock, creep: t.creep, axles: t.axles })),
+			...(snap.people.length ? { people: snap.people.map((p) => ({ id: p.id, role: p.role, position: p.position, state: p.state, task: p.task, watching: p.watching })) } : {}),
 			interactables: snap.interactables,
 			fleet: snap.fleet && snap.fleet.bots.length ? snap.fleet : null,
 		};
@@ -160,7 +162,7 @@ export function createForklift({ verifier, limits: lim = {} } = {}) {
 	function messagesSince(w) {
 		return w.sim
 			.drainEvents()
-			.filter((e) => ['message', 'violation', 'objective', 'engine-start', 'engine-stop', 'tipover', 'fleet-job', 'pallet-drop'].includes(e.type))
+			.filter((e) => ['message', 'violation', 'objective', 'engine-start', 'engine-stop', 'tipover', 'fleet-job', 'pallet-drop', 'near-miss'].includes(e.type))
 			.slice(-25)
 			.map((e) => ({
 				t: Math.round(e.t * 10) / 10,
@@ -169,6 +171,7 @@ export function createForklift({ verifier, limits: lim = {} } = {}) {
 				...(e.label ? { label: e.label } : {}),
 				...(e.title ? { title: e.title } : {}),
 				...(e.state ? { state: e.state, job: e.id } : {}),
+				...(e.type === 'near-miss' ? { person: e.person, truck: e.truck, distance: e.distance, kmh: e.kmh } : {}),
 			}));
 	}
 
@@ -190,6 +193,13 @@ export function createForklift({ verifier, limits: lim = {} } = {}) {
 					fleet: { type: 'integer', minimum: 0, maximum: 6, default: 0, description: 'Autonomous trucks running the demo shuttle workload.' },
 					startFuel: { type: 'number', minimum: 0, maximum: 1, description: 'LPG cylinder fill on FL-1 (default 0.035: needs changing).' },
 					pedestrians: { type: 'boolean', default: true },
+					people: {
+						type: 'integer',
+						minimum: 0,
+						maximum: 8,
+						default: 0,
+						description: 'Warehouse workers on seeded routes (pick faces, docks, break room) who stop for trucks. Scored: PEDESTRIAN_PROXIMITY, PERSON_UNDER_FORKS (1910.178(m)(2)).',
+					},
 					freeMode: { type: 'boolean', default: false, description: 'Skip PPE and inspection objectives.' },
 					defects: { type: 'boolean', default: false, description: 'Seed a hidden defect on FL-1 that the inspection must find (tag it out with operator_interact tagout:FL-1).' },
 				},
@@ -205,7 +215,7 @@ export function createForklift({ verifier, limits: lim = {} } = {}) {
 			name: 'world_state',
 			title: 'Read world state',
 			description:
-				'Current state: trucks (speed, fork height, tilt, load vs derated capacity, stability index, fuel), operator, docks, objectives, score, recent violations, interactions in reach, fleet.',
+				'Current state: trucks (speed, fork height, tilt, load vs derated capacity, stability index, fuel), operator, docks, warehouse workers on foot (people), objectives, score, recent violations, interactions in reach, fleet.',
 			inputSchema: {
 				type: 'object',
 				properties: { world: worldArg, pallets: { type: 'boolean', default: false, description: 'Include every pallet position (large).' } },

@@ -17,6 +17,8 @@ import { record } from './sim/replay.js';
 import { WarehouseView } from './render/warehouse.js';
 import { buildForklift, poseForklift, poseLpg } from './render/forkliftMesh.js';
 import { PalletsView, buildCylinder, buildPerson, posePerson } from './render/props.js';
+import { PeopleView } from './render/people.js';
+import { SUPERVISOR_EVENTS, Supervisor, providerFromOptions, supervisorPanel } from './ui/supervisor.js';
 import { Input } from './input.js';
 import { Hud } from './ui/hud.js';
 import { TouchControls, wantsTouch } from './ui/touch.js';
@@ -51,6 +53,18 @@ export class Game {
 	}
 	_emit(e) {
 		for (const fn of this.listeners) fn(e);
+		if (this.supervisor && this.sim && this.mode !== 'preview' && SUPERVISOR_EVENTS.has(e.type)) this.supervisor.observe(e, this._supervisorContext());
+	}
+
+	/** What the supervisor may know: read-only facts, never the sim itself. */
+	_supervisorContext() {
+		const sim = this.sim;
+		return { seed: this.opts.seed, score: sim.safety.score, playerTruck: sim.playerTruckId, people: sim.people.map((p) => ({ id: p.id, name: p.name, task: p.task.label, state: p.state })) };
+	}
+
+	/** Swap the supervisor's provider (rules, host, three.ws). Output only: the sim never sees it. */
+	setSupervisorProvider(provider) {
+		if (this.supervisor) this.supervisor.setProvider(provider);
 	}
 
 	async start() {
@@ -99,6 +113,16 @@ export class Game {
 			onSetting: (k, v) => this.setting(k, v),
 			onCamera: () => this.cycleCamera(),
 		});
+		if (this.opts.supervisor !== false) {
+			const panel = supervisorPanel(c);
+			this.supervisor = new Supervisor({
+				provider: providerFromOptions(this.opts.supervisor),
+				onSay: (text, meta) => {
+					panel.say(text, meta);
+					for (const fn of this.listeners) fn({ type: 'supervisor', text, source: meta.source, about: meta.event.type });
+				},
+			});
+		}
 		this.touch = opts_touch(this.opts) ? new TouchControls(c, this.input) : null;
 		this._offLang = onLangChange((lang) => {
 			if (this.hud) this.hud.setCamera(camLabel(this.camMode));
@@ -136,6 +160,8 @@ export class Game {
 		if (mode === 'free') settings.startFuel = 1;
 		// A real shift may hide a truck defect for the inspection to find.
 		settings.defects = mode === 'shift';
+		// Warehouse workers walk the floor during a shift (recorded in the run's settings, so replays match).
+		if (mode === 'shift' && settings.people === undefined) settings.people = this.opts.people ?? 4;
 		const sim = await Sim.create({ seed: this.opts.seed, settings });
 		if (mode === 'free') {
 			// Skip the paperwork: gear up, inspected, ready to go.
@@ -156,6 +182,7 @@ export class Game {
 		}
 		this.reported = false;
 		this._emit({ type: 'run', mode });
+		if (mode === 'shift') this._emit({ type: 'shift-start' });
 	}
 
 	_setSim(sim) {
@@ -178,6 +205,16 @@ export class Game {
 			const p = buildPerson({ vest: 0xff8a00, shirt: 0x4a4a4a });
 			this.world.add(p);
 			return p;
+		});
+		if (this.peopleView) this.peopleView.dispose();
+		this.peopleView = new PeopleView(
+			this.world,
+			sim.people.map((p) => ({ id: p.id, role: p.role })),
+			{ quality: this.quality, avatars: this.opts.avatars, avatarBase: this.opts.avatarBase },
+		);
+		const view = this.peopleView;
+		view.ready.then((ok) => {
+			if (ok && view === this.peopleView) this._emit({ type: 'avatars', source: view.source, count: view.items.length });
 		});
 		const cyl = () => (this.lib && this.lib.instance('small_lpg_tank', { height: 0.72 })) || buildCylinder();
 		this.carried = cyl();
@@ -516,6 +553,7 @@ export class Game {
 			m.rotation.set(0, p.yaw, 0);
 			posePerson(m, { walkPhase: this.time * 1.7, speed: p.walking ? 1.1 : 0 });
 		});
+		this.peopleView.update(snap.people, dt);
 		// Carried cylinder and cage contents.
 		this.carried.visible = !!(op.carrying && op.carrying.kind === 'cylinder');
 		if (this.carried.visible) {

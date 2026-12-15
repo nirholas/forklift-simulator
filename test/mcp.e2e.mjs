@@ -41,6 +41,12 @@ const bad = await c.callTool({ name: 'run_verify', arguments: { document: JSON.s
 assert.ok(bad.isError && /endTick/.test(bad.content[0].text), 'unbounded record refused');
 const del = json(await c.callTool({ name: 'world_delete', arguments: { world: w.world } }));
 assert.equal(del.deleted, true);
+// Warehouse workers: off by default, on request they appear in world state.
+const wp = json(await c.callTool({ name: 'world_create', arguments: { seed: 2, people: 3, pedestrians: false } }));
+assert.equal(wp.people.length, 3);
+assert.ok(wp.people.every((p) => /^W-\d$/.test(p.id) && p.task));
+assert.equal(json(await c.callTool({ name: 'world_state', arguments: { world: wp.world } })).people.length, 3);
+await c.callTool({ name: 'world_delete', arguments: { world: wp.world } });
 const res = await c.listResources();
 console.log('resources', res.resources.map((r) => r.uri).join(','));
 const rules = await c.readResource({ uri: 'forklift://rules' });

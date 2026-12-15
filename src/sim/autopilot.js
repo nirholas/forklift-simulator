@@ -278,13 +278,15 @@ export class Autopilot {
 				return true;
 			}
 		}
-		for (const ped of this.sim.pedestrians) {
-			const dx = ped.x - p.x;
-			const dz = ped.z - p.z;
-			const ahead = dx * fx + dz * fz;
-			if (ahead > 0 && ahead < 4 && Math.abs(dx * fz - dz * fx) < 1.5) {
-				this.blockedBy = ped.id;
-				return true;
+		for (const list of [this.sim.pedestrians, this.sim.people]) {
+			for (const ped of list) {
+				const dx = ped.x - p.x;
+				const dz = ped.z - p.z;
+				const ahead = dx * fx + dz * fz;
+				if (ahead > 0 && ahead < 4 && Math.abs(dx * fz - dz * fx) < 1.5) {
+					this.blockedBy = ped.id;
+					return true;
+				}
 			}
 		}
 		return false;

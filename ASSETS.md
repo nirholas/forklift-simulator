@@ -27,4 +27,13 @@ Every model, texture and HDRI below is redistributable. CC BY / CC BY-SA works a
 | Corrugated Iron 02 | Jenelle van Heerden, Sergej Majboroda | CC0 1.0 | https://polyhaven.com/a/corrugated_iron_02 |
 | Metal Plate | Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/metal_plate |
 
+## Loaded at runtime from three.ws (not in this repository)
+
+In shift mode the warehouse workers are drawn with 3D avatars and animation clips fetched from [three.ws](https://three.ws) ([github.com/nirholas/three.ws](https://github.com/nirholas/three.ws)) by `src/render/people.js`. Nothing is bundled or redistributed here, and nothing is fetched with `?quality=low`, `?avatars=off`, offline or when the browser sends a Global Privacy Control signal: the workers are then the procedural figure from `src/render/props.js`.
+
+| Asset | Source | Licence / credit |
+|---|---|---|
+| Avatars `default.glb`, `realistic-female.glb`, `realistic-male.glb` | https://three.ws/avatars/ | Courtesy of three.ws. `default.glb` carries a "Ready Player Me" copyright notice in its glTF metadata; three.ws does not state a mesh licence (to be confirmed by the owner before any redistribution). |
+| Animation clips `idle`, `walk` | https://three.ws/animations/clips/ | Mixamo exports listed by three.ws (`public/animations/LICENSES.md`) as cleared for commercial use. |
+
 Procedural textures, the procedural forklift and all synthesised audio are original to this project.

@@ -29,7 +29,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test test/sim.test.mjs test/hardening.test.mjs test/defects.test.mjs test/i18n.test.mjs test/axles.test.mjs",
+    "test": "node --test test/sim.test.mjs test/hardening.test.mjs test/defects.test.mjs test/i18n.test.mjs test/axles.test.mjs test/people.test.mjs",
     "test:fleet": "node --test test/fleet.test.mjs",
     "test:e2e": "node test/mcp.e2e.mjs",
     "test:all": "npm test && npm run test:fleet && npm run test:e2e",

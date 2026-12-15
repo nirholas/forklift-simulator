@@ -13,6 +13,7 @@ import { LpgSystem } from './lpg.js';
 import { Safety } from './safety.js';
 import { INSPECTION_POINTS, Tasks } from './tasks.js';
 import { DEFECTS, seedDefect } from './defects.js';
+import { makePeople, peopleCount, peopleSnapshot, stepPeople } from './people.js';
 import { dist2d, quatFromYaw, rotate } from './math.js';
 
 export const DT = 1 / 120;
@@ -24,6 +25,7 @@ const DEFAULT_SETTINGS = Object.freeze({
 	fuelBurnScale: 1,
 	startFuel: 0.035,
 	pedestrians: true,
+	people: 0, // warehouse workers on seeded routes (people.js), 0..8; 0 keeps old records exact
 	defects: false, // seed a hidden defect on FL-1 for the inspection to find
 	forceDefect: null, // a DEFECTS id, for tests and scenarios
 });
@@ -70,6 +72,7 @@ export class Sim {
 		const defectId = this.settings.forceDefect || (this.settings.defects ? seedDefect(seed) : null);
 		if (defectId && DEFECTS[defectId]) this.defect = { id: defectId, ...DEFECTS[defectId], truck: truck.id, found: false };
 		this.pedestrians = this.settings.pedestrians ? makePedestrians(this.layout) : [];
+		this.people = makePeople(this.layout, seed, peopleCount(this.settings.people));
 		this.fleet = null;
 		this.pilots = []; // extra autopilots (MCP high-level tools, scripts)
 		this.recorder = null;
@@ -574,6 +577,7 @@ export class Sim {
 		this._drainPhysicsEvents();
 		this._updatePallets();
 		this._updatePedestrians(dt);
+		if (this.people.length) stepPeople(this, dt);
 		this.safety.check(dt);
 		this.tasks.check(dt);
 		if (this.fleet) this.fleet.postStep(dt);
@@ -701,6 +705,7 @@ export class Sim {
 			safety: this.safety.snapshot(),
 			tasks: this.tasks.snapshot(),
 			pedestrians: this.pedestrians.map((p) => ({ id: p.id, position: [p.x, 0, p.z], yaw: p.yaw, walking: p.walking })),
+			people: peopleSnapshot(this.people),
 			interactables: this.interactables().map((i) => ({ id: i.id, label: i.label, group: i.group, distance: Math.round(i.d * 100) / 100 })),
 			fleet: this.fleet ? this.fleet.snapshot() : null,
 			// Only what the operator knows: an undiscovered defect stays hidden.

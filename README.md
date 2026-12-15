@@ -42,6 +42,10 @@ The physics core has no rendering, so it also runs in Node. That core powers an 
 - leaving the truck running unattended
 - entering a trailer that isn't restrained
 
+**People on the floor.** In a shift, warehouse workers walk seeded routes between pick faces, the dock staging lanes and the break room. They stop and watch any truck coming at them, and they look up when they hear a horn. Driving too close to someone, or letting anyone stand under raised forks (1910.178(m)(2)), costs points, and a near miss is reported. The workers are three.ws 3D avatars when those can be loaded, and simple hi-vis figures otherwise.
+
+**A shift supervisor on the radio.** The supervisor briefs you at the start of the shift and reacts to violations, near misses and finished jobs. By default the lines come from fixed rules, with no network and no keys. A host page can voice the supervisor with its own LLM instead (see [Embed it](#embed-it)). The supervisor only talks: it never changes the run.
+
 **Seven cameras.** Cab, chase, fork camera and orbit from the seat. First person, third person and overhead on foot. Press <kbd>C</kbd> to cycle through them.
 
 <table>
@@ -86,6 +90,8 @@ Touch controls work on phones and tablets: a virtual stick drives or walks, drag
 | `?seed=7` | World seed |
 | `?embed` | Hide the page content below the game, for iframes |
 | `?lang=es` | HUD language: `en`, `es`, `pt-BR`, `fr`, `de`, `zh-CN`. Without it the game uses the language picked in the menu, then the browser language |
+| `?people=0..8` | Warehouse workers in a shift (default 4) |
+| `?avatars=off` | Draw the workers procedurally instead of fetching three.ws avatars |
 
 ## Run it locally
 
@@ -179,9 +185,14 @@ const game = await mountForkliftSimulator(document.getElementById('app'), {
   fleet: 2,                 // autonomous trucks, 0-6
   lang: 'es',               // HUD language (default: saved choice, then the browser's)
   assetBase: HOSTED_ASSETS, // load textures, HDRI and models from the hosted copy
+  people: 4,                // warehouse workers in a shift, 0-8
+  avatars: true,            // false: procedural workers, no requests to three.ws
+  supervisor: 'rules',      // 'rules' | false | { provider: 'three.ws', agentId }
 });
 game.newRun('free');        // or 'shift'
 ```
+
+**Workers and supervisor.** The workers' avatars and animation clips are fetched from `https://three.ws`, which is the only third-party host in the CSP (`connect-src`). Nothing is fetched with `quality: 'low'`, with `avatars: false`, offline, or when the browser sends a Global Privacy Control signal. To voice the supervisor with your own LLM, post `{ type: 'forklift:supervisor', enable: true }` to the game's frame. The game then sends `{ type: 'forklift:supervisor-request', id, event, context, prompt, system }` for each event worth a remark. Answer within 8 s with `{ type: 'forklift:supervisor-reply', id, text }`, or the rule line is used. Supervisor lines also reach the host as `forklift:event` messages with `type: 'supervisor'`. A three.ws agent can be the supervisor through `https://three.ws/api/llm/anthropic?agent=<id>`. That needs no key, but the agent's owner must add the game's origin to the agent's embed policy.
 
 The scanned textures, HDRI and props live in `public/`. Serve that folder yourself and pass its URL as `assetBase`, or use `HOSTED_ASSETS` to load them from forklift-simulator.pages.dev. If an asset fails to load, the game uses its procedural version instead.
 

@@ -22,6 +22,7 @@ export const RULES = Object.freeze({
 	COLLISION_WALL: { label: 'Struck the building, a door or a trailer', points: 8, ref: '1910.178(n)(6)' },
 	COLLISION_TRUCK: { label: 'Collided with another truck', points: 10, ref: '1910.178(n)(1)' },
 	PEDESTRIAN_PROXIMITY: { label: 'Drove too close to a pedestrian', points: 10, ref: '1910.178(m)(1)' },
+	PERSON_UNDER_FORKS: { label: 'Let a person stand or pass under the raised forks or load', points: 15, ref: '1910.178(m)(2)' },
 	DROPPED_LOAD: { label: 'Dropped or spilled a load', points: 12, ref: '1910.178(o)(1)' },
 	TIPOVER: { label: 'Tipped the truck over', points: 60, ref: '1910.178(l)(3)(i)(K)' },
 	TIPOVER_NO_BELT: { label: 'Tip-over without the seatbelt: likely fatal', points: 40, ref: 'NIOSH Alert 2001-109' },
@@ -46,6 +47,20 @@ export const RULES = Object.freeze({
 	LPG_PARTIAL_IN_FULL: { label: 'Returned a partly used cylinder to the FULL rack', points: 2, ref: 'Site rule' },
 	PASSENGER: { label: 'Carried a passenger', points: 15, ref: '1910.178(m)(3)' },
 });
+
+/** Is a person inside the footprint of the forks (mast face to fork tips, plus a margin)? */
+function underForks(truck, pos, tip, p) {
+	const fx = tip.x - pos.x;
+	const fz = tip.z - pos.z;
+	const len = Math.hypot(fx, fz) || 1;
+	const ux = fx / len;
+	const uz = fz / len;
+	const rx = p.x - pos.x;
+	const rz = p.z - pos.z;
+	const along = rx * ux + rz * uz;
+	const across = Math.abs(rx * uz - rz * ux);
+	return along > len - truck.spec.forkLength - 0.2 && along < len + 0.4 && across < 0.75;
+}
 
 const COOLDOWN = 6; // seconds before the same rule can be flagged again
 
@@ -143,6 +158,18 @@ export class Safety {
 		for (const ped of sim.pedestrians) {
 			const d = dist2d(pos.x, pos.z, ped.x, ped.z);
 			if (d < 1.6 && moving) this.flag('PEDESTRIAN_PROXIMITY', { distance: Math.round(d * 10) / 10 });
+		}
+
+		// Warehouse workers (people.js). The same proximity rule, plus nobody
+		// may stand or pass under the elevated forks, loaded or empty.
+		if (sim.people.length) {
+			const raised = truck.forkHeight > truck.minForkHeight + 0.5;
+			const tip = raised ? truck.forkTipWorld() : null;
+			for (const p of sim.people) {
+				const d = dist2d(pos.x, pos.z, p.x, p.z);
+				if (d < 1.6 && moving) this.flag('PEDESTRIAN_PROXIMITY', { distance: Math.round(d * 10) / 10, person: p.id });
+				if (raised && underForks(truck, pos, tip, p)) this.flag('PERSON_UNDER_FORKS', { person: p.id, height: Math.round(truck.forkHeight * 100) / 100 });
+			}
 		}
 
 		// Running and unattended: operator is more than 25 ft away or out of the seat with the engine on.
