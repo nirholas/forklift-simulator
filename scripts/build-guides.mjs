@@ -66,7 +66,8 @@ ${mdHref ? `<link rel="alternate" type="text/markdown" href="${mdHref}">` : ''}
 <main>
 ${bodyHtml}
 </main>
-<footer>Forklift Simulator is a free, open-source 3D forklift game in your browser. <a href="https://github.com/nirholas/forklift-simulator">Source on GitHub</a>. These guides are for awareness and practice, not operator certification.</footer>
+<footer>Forklift Simulator is a free, open-source 3D forklift game in your browser. <a href="https://github.com/nirholas/forklift-simulator">Source on GitHub</a>. These guides are for awareness and practice, not operator certification. No third-party analytics or ads.<span data-gpc-note hidden> Opt-out preference signal honored.</span></footer>
+<script src="/gpc.js" defer></script>
 </body>
 </html>
 `;
