@@ -217,6 +217,7 @@ export default {
 	'viol.COLLISION_WALL': 'Gegen Gebäude, Tor oder Auflieger gefahren',
 	'viol.COLLISION_TRUCK': 'Mit einem anderen Stapler kollidiert',
 	'viol.PEDESTRIAN_PROXIMITY': 'Zu nah an einem Fußgänger vorbeigefahren',
+	'viol.PERSON_UNDER_FORKS': 'Ließ eine Person unter den angehobenen Gabeln oder der Last stehen oder hindurchgehen',
 	'viol.DROPPED_LOAD': 'Last fallen gelassen oder verschüttet',
 	'viol.TIPOVER': 'Stapler umgekippt',
 	'viol.TIPOVER_NO_BELT': 'Umkippen ohne Gurt: vermutlich tödlich',

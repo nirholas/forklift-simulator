@@ -217,6 +217,7 @@ export default {
 	'viol.COLLISION_WALL': 'Bateu no prédio, em uma porta ou em uma carreta',
 	'viol.COLLISION_TRUCK': 'Colidiu com outra empilhadeira',
 	'viol.PEDESTRIAN_PROXIMITY': 'Passou perto demais de um pedestre',
+	'viol.PERSON_UNDER_FORKS': 'Deixou uma pessoa ficar ou passar sob os garfos ou a carga elevados',
 	'viol.DROPPED_LOAD': 'Derrubou ou espalhou uma carga',
 	'viol.TIPOVER': 'Tombou a empilhadeira',
 	'viol.TIPOVER_NO_BELT': 'Tombamento sem cinto: provavelmente fatal',

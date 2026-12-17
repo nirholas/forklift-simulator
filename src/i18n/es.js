@@ -217,6 +217,7 @@ export default {
 	'viol.COLLISION_WALL': 'Golpeó el edificio, una puerta o un tráiler',
 	'viol.COLLISION_TRUCK': 'Chocó con otro montacargas',
 	'viol.PEDESTRIAN_PROXIMITY': 'Pasó demasiado cerca de un peatón',
+	'viol.PERSON_UNDER_FORKS': 'Permitió que una persona estuviera o pasara bajo las horquillas o la carga elevadas',
 	'viol.DROPPED_LOAD': 'Dejó caer o derramó una carga',
 	'viol.TIPOVER': 'Volcó el montacargas',
 	'viol.TIPOVER_NO_BELT': 'Volcadura sin cinturón: probablemente mortal',

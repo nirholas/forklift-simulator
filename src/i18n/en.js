@@ -219,6 +219,7 @@ export default {
 	'viol.COLLISION_WALL': 'Struck the building, a door or a trailer',
 	'viol.COLLISION_TRUCK': 'Collided with another truck',
 	'viol.PEDESTRIAN_PROXIMITY': 'Drove too close to a pedestrian',
+	'viol.PERSON_UNDER_FORKS': 'Let a person stand or pass under the raised forks or load',
 	'viol.DROPPED_LOAD': 'Dropped or spilled a load',
 	'viol.TIPOVER': 'Tipped the truck over',
 	'viol.TIPOVER_NO_BELT': 'Tip-over without the seatbelt: likely fatal',

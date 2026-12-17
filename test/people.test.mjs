@@ -2,7 +2,7 @@
 // and the rules for driving around people.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newSim, run, seatAndStart } from './helpers.mjs';
+import { newSim, run, seatAndStart, walkAndStart } from './helpers.mjs';
 import { record, replay, outcome } from '../src/sim/replay.js';
 import { peopleCount } from '../src/sim/people.js';
 
@@ -60,7 +60,7 @@ test('workers walk seeded routes and the same seed gives the same walk', async (
 test('a recorded run with people replays to the same outcome and positions', async () => {
 	const sim = await newSim({ seed: 2, settings: { pedestrians: false, people: 3 } });
 	const rec = record(sim);
-	const t = seatAndStart(sim);
+	const t = walkAndStart(sim);
 	drive(sim, t, 0.2);
 	run(sim, 6);
 	sim.setControls(t.id, { accelerator: 0, brake: 1 });
@@ -76,7 +76,7 @@ test('a recorded run with people replays to the same outcome and positions', asy
 test('a record without the people setting (made before workers existed) replays with none', async () => {
 	const sim = await newSim({ seed: 3 });
 	const rec = record(sim);
-	const t = seatAndStart(sim);
+	const t = walkAndStart(sim);
 	drive(sim, t);
 	run(sim, 4);
 	const want = outcome(sim);

@@ -217,6 +217,7 @@ export default {
 	'viol.COLLISION_WALL': 'A heurté le bâtiment, une porte ou une remorque',
 	'viol.COLLISION_TRUCK': 'A percuté un autre chariot',
 	'viol.PEDESTRIAN_PROXIMITY': 'Est passé trop près d’un piéton',
+	'viol.PERSON_UNDER_FORKS': 'A laissé une personne se tenir ou passer sous les fourches ou la charge levées',
 	'viol.DROPPED_LOAD': 'A fait tomber ou renversé une charge',
 	'viol.TIPOVER': 'A renversé le chariot',
 	'viol.TIPOVER_NO_BELT': 'Renversement sans ceinture : probablement mortel',

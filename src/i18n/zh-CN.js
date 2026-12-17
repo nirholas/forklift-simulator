@@ -215,6 +215,7 @@ export default {
 	'viol.COLLISION_WALL': '撞到建筑、门或挂车',
 	'viol.COLLISION_TRUCK': '与其他叉车相撞',
 	'viol.PEDESTRIAN_PROXIMITY': '离行人太近',
+	'viol.PERSON_UNDER_FORKS': '让人员在升起的货叉或货物下方停留或通过',
 	'viol.DROPPED_LOAD': '货物掉落或散落',
 	'viol.TIPOVER': '叉车翻倒',
 	'viol.TIPOVER_NO_BELT': '未系安全带翻车：很可能致命',
