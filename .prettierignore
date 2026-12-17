@@ -6,3 +6,5 @@ assets-catalog/
 package-lock.json
 docs/research/
 *.md
+worker/generated/
+worker/.wrangler/

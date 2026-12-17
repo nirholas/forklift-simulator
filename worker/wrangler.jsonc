@@ -1,0 +1,32 @@
+// Forklift Simulator remote MCP server. See worker/README.md for deploy steps.
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "forklift-simulator-mcp",
+	"main": "src/index.js",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": true,
+	"preview_urls": false,
+	// Writes generated/ (rapier with its Wasm as an uploaded module) before every build.
+	"build": { "command": "node build-rapier.mjs", "watch_dir": "src" },
+	"alias": { "@dimforge/rapier3d-compat": "./generated/rapier.mjs" },
+	"durable_objects": {
+		"bindings": [{ "name": "MCP_SESSION", "class_name": "McpSession" }],
+	},
+	// SQLite-backed Durable Objects are available on the Workers Free plan.
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["McpSession"] }],
+	// Per-IP limits (Workers rate limiting binding; period must be 10 or 60 s).
+	// namespace_id is any positive integer unique within the account.
+	"ratelimits": [
+		{ "name": "RATE_LIMITER", "namespace_id": "4101", "simple": { "limit": 120, "period": 60 } },
+		{ "name": "SESSION_LIMITER", "namespace_id": "4102", "simple": { "limit": 10, "period": 60 } },
+	],
+	"vars": {
+		"MAX_WORLDS": "2",
+		"MAX_SIM_SECONDS_PER_CALL": "30",
+		"MAX_BODY_BYTES": "1048576",
+		"SESSION_IDLE_MINUTES": "15",
+		// Comma-separated browser origins allowed to call /mcp. Empty: any https origin and http://localhost.
+		"ALLOWED_ORIGINS": "",
+	},
+	// FORKLIFT_VERIFIER_SEED (64 hex chars) is a secret: wrangler secret put FORKLIFT_VERIFIER_SEED
+}

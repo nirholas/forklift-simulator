@@ -31,7 +31,10 @@ src/game.js       browser game loop, cameras, input, HUD, audio
 src/agent/        WebMCP tools, window API, postMessage bridge for hosts (three.ws; allowedOrigins option)
 src/ui/           HUD (hud.js) and touch controls (touch.js)
 src/embed.js      mountForkliftSimulator(el, opts): the package entry
+mcp/tools.mjs     the MCP tools, resources and prompts as a per-session factory (createForklift); no fs/env
 mcp/server.mjs    MCP server (stdio) over the headless sim; mcp/protocol.mjs is a zero-dependency MCP core
+worker/           remote MCP server (Streamable HTTP) on Cloudflare Workers; one Durable Object per session.
+                  Own package (npm --prefix worker ci); build-rapier.mjs feeds Rapier its Wasm as a module
 test/             node:test suites; mcp.e2e.mjs drives the server with the official SDK client
 plugins/          agent plugin (Claude, Cursor, Codex) with the operate-forklift-simulator skill
 docs/guides/      SEO guide sources (Markdown + front matter) -> public/guides/ via scripts/build-guides.mjs
@@ -49,7 +52,8 @@ scripts/          serve-dist.mjs (dist/ with Pages headers), build-guides.mjs, p
 - Truck numbers come from published spec sheets (see `docs/research/operations.md`). Mark
   estimates as estimates.
 - Run `npm run check` (lint, format check, build, sim tests) before pushing; add `npm run test:fleet`
-  and `npm run test:e2e` when touching the fleet, autopilot or MCP server.
+  and `npm run test:e2e` when touching the fleet, autopilot or MCP server (plus `npm run test:worker`
+  when touching mcp/tools.mjs, mcp/protocol.mjs or worker/).
 - Untrusted run records go through `validateRecord` (src/sim/replay.js) before any replay.
 - Guides: edit `docs/guides/*.md`, then `npm run guides` (regenerates public/guides, sitemap.xml,
   llms-full.txt). Every fact needs a source in docs/research/operations.md.
@@ -63,6 +67,7 @@ npm install
 npm run dev        # game at http://localhost:5173
 npm test           # sim tests
 npm run test:e2e   # MCP server end to end
+npm run test:worker # remote MCP Worker under wrangler dev, end to end (needs npm --prefix worker ci)
 npm run mcp        # MCP server on stdio
 npm run check      # lint + format check + build + sim tests
 npm run serve:dist # dist/ with production headers (CSP) and real 404s

@@ -111,6 +111,7 @@ npm run dev          # game at http://localhost:5173
 | `npm run test:fleet` | Autonomous fleet tests |
 | `npm run test:e2e` | Starts the MCP server and drives it with the official MCP SDK client |
 | `npm run mcp` | MCP server on stdio |
+| `npm run test:worker` | Runs the remote MCP Worker under `wrangler dev` and drives it over Streamable HTTP (needs `npm --prefix worker ci`) |
 
 ## AI agents (MCP server)
 
@@ -149,6 +150,29 @@ Or add it to any MCP client config:
 The server also exposes four resources (`forklift://specs`, `forklift://rules`, `forklift://layout` and `forklift://world/{id}/state`) and three prompts (`operator-shift`, `fleet-manager` and `evaluate-run`).
 
 The [operate-forklift-simulator skill](plugins/forklift-simulator/skills/operate-forklift-simulator/SKILL.md) gives an agent the coordinates, the fast path and the procedures the evaluator checks. It ships as a plugin for Claude Code (`.claude-plugin/marketplace.json`) and as a Gemini CLI extension (`gemini-extension.json`).
+
+### Remote MCP (Streamable HTTP)
+
+`worker/` serves the same 18 tools, resources and prompts as a hosted MCP server on Cloudflare Workers, so an agent can connect by URL with nothing installed. The endpoint is `/mcp` (MCP Streamable HTTP, JSON responses).
+
+There is no public hosted server yet. Deploy your own (see [worker/README.md](worker/README.md)), then connect with the URL Wrangler prints:
+
+```sh
+claude mcp add --transport http forklift-simulator https://<your-worker-host>/mcp
+```
+
+Each MCP session (`Mcp-Session-Id`) gets its own Durable Object that keeps that session's worlds in memory and runs its calls one at a time. `DELETE /mcp` ends the session; idle sessions end after 15 minutes. Hosted limits, set in `worker/wrangler.jsonc`:
+
+| Limit | Default |
+|---|---|
+| Worlds per session | 2 |
+| Simulated time per call | about 30 s (3,600 physics steps); longer requests stop early with `stepBudget.reached` in the result, so call again |
+| Request body | 1 MiB |
+| Requests per IP | 120 per minute, and 10 new sessions per minute |
+
+`run_sign` and the countersignature in `run_verify` need the server's ML-DSA-65 key, set as the `FORKLIFT_VERIFIER_SEED` secret. Without it they fail with a clear message, and `run_verify` still checks signatures. Browser clients are allowed from any `https` origin and from `http://localhost` (`ALLOWED_ORIGINS` narrows this). The server sets no cookies and loads no trackers, and its landing page honours Global Privacy Control.
+
+Run it locally with `npm --prefix worker ci && npm run worker:dev`; deploy with `npm run worker:deploy` (see [worker/README.md](worker/README.md)).
 
 ### In the browser
 
@@ -219,7 +243,7 @@ flowchart LR
     Rec[Recorder / replay] --> Sim
   end
   Game["Browser game (three.js, HUD, audio, touch)"] --> Sim
-  MCP["MCP server (stdio, 18 tools)"] --> Sim
+  MCP["MCP server (stdio or Streamable HTTP, 18 tools)"] --> Sim
   Web["WebMCP / window API / postMessage"] --> Game
   Rec --> PQ["ML-DSA-65 signed run records"]
   MCP --> PQ
@@ -261,7 +285,8 @@ src/render/       three.js views built from the same layout data
 src/game.js       browser game loop, cameras, input, HUD, audio
 src/agent/        WebMCP tools, window API, postMessage bridge
 src/pq/           ML-DSA-65 run records
-mcp/              MCP server over the headless sim
+mcp/              MCP server over the headless sim (stdio); tools.mjs holds the tools
+worker/           the same tools as a remote MCP server (Cloudflare Worker + Durable Objects)
 plugins/          agent plugin and skill
 docs/research/    sourced truck specs and operating procedures
 ```

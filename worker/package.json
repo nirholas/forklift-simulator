@@ -1,0 +1,14 @@
+{
+  "name": "forklift-simulator-mcp-worker",
+  "private": true,
+  "description": "Hosted remote MCP server (Streamable HTTP) for Forklift Simulator on Cloudflare Workers + Durable Objects.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "prepare-rapier": "node build-rapier.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}
